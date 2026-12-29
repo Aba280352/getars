@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl" data-mode="day">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>GetArs · מערכת עיצוב</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Karantina:wght@400;700&family=Playpen+Sans+Hebrew:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --yellow:#FDC602; --black:#0A0A0A; --white:#FFFFFF; --paper:#F5F2E8; --gold:#C9972B; --pink:#FF5CA8;
+  --head:"Karantina",sans-serif; --text:"Assistant",sans-serif; --hand:"Playpen Sans Hebrew",cursive;
+  --t1:clamp(110px,17vw,270px); --t2:clamp(54px,7vw,108px); --t3:clamp(26px,2.6vw,40px); --t4:21px; --t5:15px;
+  --s-out:clamp(88px,10vw,160px); --s-in:clamp(22px,2.6vw,40px); --s-group:48px; --s-item:14px;
+  --r-s:5px; --r-m:12px; --r-l:24px;
+  --ease-out:cubic-bezier(.23,1,.32,1); --ease-in-out:cubic-bezier(.77,0,.175,1);
+  --on-hl:#0A0A0A;
+}
+html[data-mode=day]{--b:var(--yellow);--f:var(--black);--h:var(--white);--b2:var(--black);--f2:var(--paper);--h2:var(--yellow);--b3:var(--paper);--f3:var(--black);--h3:var(--yellow)}
+html[data-mode=night]{--b:var(--black);--f:var(--paper);--h:var(--yellow);--b2:var(--yellow);--f2:var(--black);--h2:var(--white);--b3:#1B1A17;--f3:var(--paper);--h3:var(--yellow)}
+html[data-mode=freha]{--b:var(--black);--f:var(--paper);--h:var(--pink);--b2:var(--pink);--f2:var(--black);--h2:var(--white);--b3:#F7EEF2;--f3:var(--black);--h3:var(--pink)}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;background:var(--black)}
+body{font-family:var(--text);font-size:var(--t4);line-height:1.55;color:var(--f);background:var(--b);overflow-x:hidden;padding-bottom:0}
+img{display:block;max-width:100%}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.skip{position:absolute;inset-inline-start:16px;top:-80px;background:var(--black);color:var(--white);padding:12px 18px;border-radius:var(--r-m);z-index:99}
+.skip:focus{top:16px}
+
+.s-ground{--bg:var(--b);--fg:var(--f);--hl:var(--h)}
+.s-ink{--bg:var(--b2);--fg:var(--f2);--hl:var(--h2)}
+.s-paper{--bg:var(--b3);--fg:var(--f3);--hl:var(--h3)}
+.s-ground,.s-ink,.s-paper{background:var(--bg);color:var(--fg);--line:color-mix(in srgb,var(--fg) 18%,transparent);--soft:color-mix(in srgb,var(--fg) 8%,transparent);transition:background .7s var(--ease-out),color .7s var(--ease-out)}
+.wrap{max-width:1360px;margin-inline:auto;padding-inline:clamp(20px,6vw,96px)}
+.ico{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:square;stroke-linejoin:miter;flex:none}
+.ico.solid{fill:currentColor;stroke:none}
+.mark{background:var(--hl);color:var(--on-hl);padding:0 .14em;border-radius:6px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.hand{font-family:var(--hand);font-weight:500}
+.demo{font-size:var(--t5);font-weight:700;letter-spacing:.04em;padding:3px 9px;border-radius:var(--r-s);background:var(--fg);color:var(--bg);display:inline-block}
+
+/* לוגו */
+.logo{display:inline-flex;align-items:center;gap:.16em;direction:ltr;font-family:var(--head);font-weight:700;line-height:.8;letter-spacing:.01em}
+.logo svg{width:.5em;height:.68em;fill:currentColor}
+
+/* שער */
+.cover{position:relative;height:100svh;min-height:600px;overflow:hidden;display:flex;flex-direction:column}
+.cover-map{position:absolute;inset:0;width:100%;height:100%;opacity:.16;pointer-events:none}
+.cover-top,.cover-bottom{position:relative;z-index:3;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:22px clamp(20px,4vw,56px);font-size:var(--t5);font-weight:700;letter-spacing:.04em}
+.cover-top .logo{font-size:34px}
+.cover-bottom{margin-top:auto;align-items:flex-end;padding-bottom:110px}
+.cover-bottom b{font-family:var(--head);font-size:var(--t3);line-height:.8;display:block}
+.cover-bottom span{max-width:44ch;text-align:start;font-weight:600;line-height:1.5}
+.cover-name{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;direction:ltr;font-family:var(--head);font-weight:700;font-size:min(34vw,62svh);line-height:.8;letter-spacing:-.005em;z-index:1;padding-bottom:4svh}
+.cover-name span{display:inline-block}
+.js .cover-name span{animation:drop 1s var(--ease-out) both;animation-delay:calc(var(--i)*90ms + 150ms)}
+@keyframes drop{from{opacity:0;transform:translateY(.22em)}}
+.cover-product{position:absolute;inset:0;z-index:2;display:flex;align-items:flex-end;justify-content:center;pointer-events:none}
+.cover-product img{height:82svh;width:auto;display:none}
+html[data-mode=day] .cv-day{display:block;height:80svh;margin-bottom:9svh}
+html[data-mode=night] .cv-night,html[data-mode=freha] .cv-freha{display:block;height:78svh;margin-bottom:5svh;-webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 52%,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse 50% 50% at 50% 52%,#000 62%,transparent 100%)}
+.js .cover-product img{animation:rise 1.2s var(--ease-out) .75s both}
+@keyframes rise{from{opacity:0;transform:translateY(40px)}}
+.stamp{position:absolute;z-index:3;inset-inline-end:clamp(20px,7vw,120px);top:9svh;width:clamp(110px,11vw,168px);aspect-ratio:1}
+.stamp svg{width:100%;height:100%;overflow:visible}
+.stamp .ring{transform-origin:50% 50%;transform:rotate(var(--rot,0deg))}
+.stamp text{direction:ltr;font-family:var(--text);font-weight:700;font-size:13.5px;letter-spacing:.09em;fill:currentColor}
+.stamp .pin{fill:currentColor}
+.note{position:absolute;z-index:3;inset-inline-start:clamp(20px,6vw,100px);bottom:20svh;font-size:clamp(17px,1.5vw,23px);max-width:26ch;transform:rotate(-3deg);line-height:1.3;display:flex;align-items:flex-end;gap:10px}
+.note svg{width:40px;height:40px;flex:none;margin-bottom:-22px}
+
+/* מסלול בצד */
+.route{position:fixed;z-index:40;inset-inline-end:14px;top:50%;transform:translateY(-50%);background:#161616;color:var(--paper);border-radius:14px;padding:16px 9px;display:flex;flex-direction:column;gap:11px;align-items:center}
+.route a{position:relative;width:22px;height:22px;display:grid;place-items:center;text-decoration:none;font-size:12px;font-weight:700;border-radius:50%;transition:background .35s var(--ease-out),color .35s var(--ease-out)}
+.route a::after{content:"";position:absolute;top:100%;left:50%;width:2px;height:11px;margin-left:-1px;background:repeating-linear-gradient(180deg,currentColor 0 2px,transparent 2px 5px);opacity:.45;color:var(--paper)}
+.route a:last-child::after{display:none}
+.route a.on{background:var(--yellow);color:var(--black)}
+html[data-mode=freha] .route a.on{background:var(--pink)}
+.route a span{position:absolute;inset-inline-end:34px;white-space:nowrap;background:#161616;color:var(--paper);padding:4px 10px;border-radius:var(--r-s);font-size:14px;opacity:0;pointer-events:none;transition:opacity .3s}
+.route a:hover span,.route a:focus-visible span{opacity:1}
+.route a:focus-visible{outline:2px solid var(--paper);outline-offset:0}
+@media (max-width:900px){.route{display:none}}
+@media (max-width:700px){
+  .cover-top span:nth-child(2),.note{display:none}
+  .cover-top{font-size:13px}
+  .cover-bottom{flex-direction:column;align-items:flex-start;gap:6px;padding-bottom:96px}
+  .cover-name{align-items:flex-start;padding-top:15svh}
+  html[data-mode] .cover-product img{height:min(64svh,128vw);margin-bottom:21svh}
+  .stamp{top:auto;bottom:25svh;width:92px}
+  .g4{grid-template-columns:minmax(0,1fr)}
+  .tile{min-height:140px;overflow:hidden}
+}
+
+/* בר מצבים */
+.modes{position:fixed;z-index:50;bottom:18px;left:50%;transform:translateX(-50%);background:#161616;border-radius:16px;padding:7px;display:flex;gap:6px;box-shadow:0 14px 44px rgba(0,0,0,.35)}
+.modes button{display:flex;align-items:center;gap:10px;padding:6px 8px 6px 16px;border-radius:10px;color:var(--paper);font-weight:700;font-size:16px;white-space:nowrap;transition:background .35s var(--ease-out),color .35s var(--ease-out)}
+.modes i{width:38px;height:38px;border-radius:8px;background-size:cover;background-position:50% 30%;flex:none}
+.modes button[aria-pressed=true]{background:var(--paper);color:var(--black)}
+.modes button:focus-visible{outline:2px solid var(--yellow);outline-offset:0}
+@media (max-width:560px){.modes button{padding:6px;font-size:14px;gap:7px}.modes i{width:30px;height:30px}}
+
+/* שכבה */
+.layer{padding-block:var(--s-out);position:relative;overflow:hidden}
+.lhead{display:grid;grid-template-columns:1fr minmax(0,30ch);align-items:end;gap:var(--s-in);margin-bottom:var(--s-group)}
+.lhead .k{font-size:var(--t5);font-weight:700;letter-spacing:.06em;display:block;margin-bottom:6px}
+.lhead h2{font-family:var(--head);font-weight:700;font-size:var(--t1);line-height:.8;letter-spacing:-.005em}
+.lhead p{font-size:var(--t3);line-height:1.25;font-weight:600;text-wrap:balance;padding-bottom:.3em}
+@media (max-width:820px){.lhead{grid-template-columns:1fr}}
+.sub{font-family:var(--head);font-weight:700;font-size:var(--t3);line-height:1;margin:var(--s-group) 0 18px}
+.cap{font-size:var(--t5);font-weight:700;letter-spacing:.04em}
+.js .rv{opacity:0;transform:translateY(28px);transition:opacity .9s var(--ease-out),transform .9s var(--ease-out)}
+.js .rv.in{opacity:1;transform:none}
+
+.grid{display:grid;gap:var(--s-item)}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))} .g3{grid-template-columns:repeat(3,minmax(0,1fr))} .g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:900px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:minmax(0,1fr)}.g2,.g-bill{grid-template-columns:minmax(0,1fr)!important}}
+.tile{border-radius:var(--r-m);min-height:190px;display:grid;place-items:center;padding:var(--s-in);position:relative}
+.tile .cap{position:absolute;inset-inline-start:14px;top:12px;opacity:.7}
+.tile .logo{font-size:clamp(44px,5vw,76px)}
+
+/* 1 הסמל */
+.build{background:var(--soft);border-radius:var(--r-m);padding:var(--s-in);display:flex;flex-direction:column;gap:14px;min-height:300px}
+.build svg{width:100%;height:auto;flex:1}
+.build .gl{stroke:currentColor;stroke-width:.4;stroke-dasharray:1.5 2;opacity:.5;fill:none}
+.dont{border-radius:var(--r-m);background:var(--soft);padding:var(--s-in);min-height:200px;display:flex;flex-direction:column;justify-content:space-between;gap:18px;overflow:hidden}
+.dont .logo{font-size:56px;align-self:center}
+.dont p{font-weight:700;display:flex;gap:8px;align-items:center}
+.dont p svg{width:22px;height:22px}
+
+/* 2 צבעים */
+.color{border-radius:var(--r-l);overflow:hidden;display:flex;flex-direction:column;min-height:440px;cursor:pointer;text-align:start;position:relative}
+.color .obj{flex:1;min-height:240px;background-size:cover;background-repeat:no-repeat}
+.color .info{padding:20px 22px 22px;padding-inline-end:120px;display:grid;gap:2px}
+.color .info b{font-family:var(--head);font-size:var(--t3);line-height:1}
+.color .info code,.sw code{font-family:var(--text);font-weight:700;letter-spacing:.04em;direction:ltr;unicode-bidi:isolate;justify-self:start}
+.color .role{font-family:var(--head);font-weight:700;font-size:84px;line-height:.8;position:absolute;inset-inline-end:20px;bottom:22px}
+.color:focus-visible,.sw:focus-visible{outline:3px solid var(--fg);outline-offset:0}
+.sw{border-radius:var(--r-m);min-height:120px;padding:16px;display:flex;flex-direction:column;justify-content:flex-end;text-align:start;font-weight:700}
+.sw small{font-weight:400;font-size:var(--t5)}
+table.read{border-collapse:separate;border-spacing:6px;width:100%;font-size:var(--t5);font-weight:700}
+table.read th{font-weight:700;padding:8px;text-align:center}
+table.read td{border-radius:var(--r-s);padding:14px 8px;text-align:center;line-height:1.2}
+table.read td b{display:block;font-family:var(--head);font-size:34px;line-height:1}table.read td span{display:block;font-size:14px}table.read td small{font-weight:400;direction:ltr;unicode-bidi:isolate}
+.toast{position:fixed;z-index:60;bottom:96px;left:50%;transform:translate(-50%,20px);background:var(--paper);color:var(--black);padding:10px 18px;border-radius:var(--r-m);font-weight:700;opacity:0;transition:opacity .35s,transform .35s var(--ease-out);pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* 3 פונטים */
+.type{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:var(--s-in);align-items:stretch}
+.type .big{font-family:var(--head);font-weight:700;font-size:min(46vw,620px);line-height:.72;display:flex;align-items:center;justify-content:center;padding-bottom:.08em}
+.fcard{background:var(--fg);color:var(--bg);border-radius:var(--r-l);padding:var(--s-in);display:grid;gap:10px}
+.fcard + .fcard{margin-top:var(--s-item)}
+.fcard h3{font-size:var(--t3);line-height:1.1}
+.fcard .abc{font-size:26px;line-height:1.35;word-break:break-word}
+.fcard.k h3,.fcard.k .abc{font-family:var(--head);font-weight:700}
+.fcard.k .abc{font-size:44px;line-height:1}
+.fcard.h h3,.fcard.h .abc{font-family:var(--hand);font-weight:500}
+.sizes{display:grid;gap:0}
+.sizes div{display:grid;grid-template-columns:150px 1fr;align-items:baseline;gap:20px;padding:16px 0;border-top:1px solid var(--line)}
+.sizes span{font-size:var(--t5);font-weight:700}
+.sizes b{line-height:.9;white-space:nowrap;overflow:hidden;text-overflow:clip}
+@media (max-width:900px){.type{grid-template-columns:1fr}.sizes div{grid-template-columns:1fr;gap:4px}}
+
+/* 4 אייקונים */
+.sym{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:22px;padding:26px 0;border-top:1px solid var(--line)}
+.sym svg{width:clamp(70px,8vw,120px);height:clamp(70px,8vw,120px)}
+.sym b{font-family:var(--head);font-weight:700;font-size:var(--t2);line-height:.8}
+.sym small{display:block;font-size:var(--t4);font-weight:600;margin-top:10px}
+.icons{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:var(--s-item)}
+.icons div{background:var(--soft);border-radius:var(--r-m);padding:22px 8px 16px;display:grid;justify-items:center;gap:12px;text-align:center;font-size:var(--t5);font-weight:700;line-height:1.25}
+.icons svg{width:46px;height:46px}
+@media (max-width:1100px){.icons{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* 5 תמונות */
+.shot{border-radius:var(--r-m);overflow:hidden;background:var(--yellow);position:relative;aspect-ratio:4/5}
+.shot img{width:100%;height:100%;object-fit:cover;object-position:50% 12%}
+.shot .n{position:absolute;inset-inline-start:14px;bottom:8px;font-family:var(--head);font-weight:700;font-size:64px;line-height:.8;color:var(--black)}
+.rules{display:grid;gap:0;counter-reset:r}
+.rules li{list-style:none;display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:baseline;padding:16px 0;border-top:1px solid var(--line);font-weight:600}
+.rules li::before{counter-increment:r;content:"0" counter(r);font-family:var(--head);font-weight:700;font-size:44px;line-height:.8}
+.part{border-radius:var(--r-m);background:#000 no-repeat;aspect-ratio:1;position:relative;overflow:hidden}
+.part .cap{position:absolute;inset-inline-start:12px;bottom:10px;background:var(--yellow);color:var(--black);padding:3px 9px;border-radius:var(--r-s)}
+.wait{border-radius:var(--r-m);aspect-ratio:4/5;display:grid;place-items:center;text-align:center;padding:16px;background:var(--soft);font-weight:700}
+.wait b{font-family:var(--head);font-size:72px;line-height:.8;display:block}
+
+/* 6 רכיבים */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:60px;padding:14px 28px;border-radius:var(--r-m);font-weight:700;font-size:20px;text-decoration:none;transition:background .35s var(--ease-out),color .35s var(--ease-out),transform .35s var(--ease-out)}
+.btn svg{width:24px;height:24px;transition:transform .35s var(--ease-out)}
+.btn.fill{background:var(--fg);color:var(--bg)}
+.btn.line{box-shadow:inset 0 0 0 2px var(--fg);color:var(--fg)}
+.btn.fill:hover,.btn.fill.is-hover{background:var(--hl);color:var(--on-hl)}
+.btn:hover svg,.btn.is-hover svg{transform:translateX(-6px)}
+.btn.line:hover,.btn.line.is-hover{background:var(--fg);color:var(--bg);box-shadow:none}
+.btn:active,.btn.is-press{transform:scale(.97)}
+.btn:focus-visible,.btn.is-focus{background:var(--hl);color:var(--on-hl);box-shadow:none;outline:2px solid transparent}
+.btn[disabled],.btn.is-off{background:var(--soft);color:color-mix(in srgb,var(--fg) 45%,transparent);box-shadow:none;cursor:not-allowed}
+.btn[disabled] svg{transform:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:10px 16px;border-radius:var(--r-s);font-weight:700;font-size:17px;background:var(--soft);transition:background .3s var(--ease-out),color .3s var(--ease-out)}
+.chip:hover{background:var(--line)}
+.chip[aria-pressed=true]{background:var(--fg);color:var(--bg)}
+.chip:focus-visible{background:var(--hl);color:var(--on-hl);outline:2px solid transparent}
+.order{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:var(--s-in);align-items:start}
+@media (max-width:980px){.order{grid-template-columns:1fr}}
+.panel{background:var(--soft);border-radius:var(--r-l);padding:var(--s-in);display:grid;gap:22px}
+.panel h3{font-family:var(--head);font-weight:700;font-size:var(--t3);line-height:1}
+.packs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pack{border-radius:var(--r-m);padding:16px;background:var(--soft);text-align:start;display:grid;gap:4px;min-height:150px;align-content:start;transition:background .3s var(--ease-out),color .3s var(--ease-out)}
+.pack b{font-family:var(--head);font-weight:700;font-size:40px;line-height:.9;direction:ltr;unicode-bidi:isolate;justify-self:start}
+.pack span{font-weight:700}
+.pack small{font-size:var(--t5);line-height:1.35}
+.pack[aria-pressed=true]{background:var(--fg);color:var(--bg)}
+.pack:focus-visible{background:var(--hl);color:var(--on-hl);outline:2px solid transparent}
+@media (max-width:620px){.packs{grid-template-columns:1fr}.pack{min-height:0}}
+.field{display:grid;gap:8px}
+.field label{font-weight:700;font-size:var(--t5);letter-spacing:.03em}
+.field input{font:inherit;color:#0A0A0A;background:#fff;border:0;border-radius:var(--r-m);min-height:60px;padding:0 18px;width:100%}
+.field input::placeholder{color:rgba(10,10,10,.5)}
+.field input:focus-visible,.field input.is-focus{outline:0;box-shadow:inset 0 0 0 3px #0A0A0A}
+.s-ink .field input:focus-visible,.s-ink .field input.is-focus{box-shadow:inset 0 0 0 3px var(--hl)}
+.field input.is-err{box-shadow:inset 0 0 0 3px #C4261D}
+.field .msg{font-size:var(--t5);font-weight:700}
+.field input[disabled]{background:var(--soft);color:color-mix(in srgb,var(--fg) 45%,transparent)}
+.receipt{background:#fff;color:#0A0A0A;border-radius:var(--r-m) var(--r-m) 0 0;padding:26px 24px 34px;display:grid;gap:0;position:relative;font-size:18px;
+  -webkit-mask:linear-gradient(#000 0 0) top/100% calc(100% - 12px) no-repeat,radial-gradient(circle at 10px 0,#000 9px,transparent 9.5px) bottom/20px 12px repeat-x;mask:linear-gradient(#000 0 0) top/100% calc(100% - 12px) no-repeat,radial-gradient(circle at 10px 0,#000 9px,transparent 9.5px) bottom/20px 12px repeat-x}
+.receipt .logo{font-size:40px;margin-bottom:14px;justify-self:start}
+.receipt dl div{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-top:1px dashed rgba(10,10,10,.3)}
+.receipt dt{font-weight:400}.receipt dd{font-weight:700;text-align:end}
+.receipt .tot{border-top:2px solid #0A0A0A}
+.receipt .tot dd{font-family:var(--head);font-size:52px;line-height:.8;direction:ltr;unicode-bidi:isolate}
+.emp{background:var(--fg);color:var(--bg);border-radius:var(--r-l);overflow:hidden;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr)}
+.emp .ph{background:var(--yellow);position:relative;min-height:320px}
+.emp .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 10%}
+.emp .tx{padding:var(--s-in);display:grid;gap:10px;align-content:center}
+.emp .num{font-family:var(--head);font-weight:700;font-size:var(--t2);line-height:.75}
+.emp h3{font-family:var(--head);font-weight:700;font-size:var(--t3);line-height:1}
+.emp q{font-size:19px;line-height:1.45;quotes:none}
+.rate{display:flex;align-items:center;gap:10px;font-weight:700}
+.rate b{font-family:var(--head);font-size:40px;line-height:.8}
+.stars{position:relative;display:inline-block;font-size:22px;letter-spacing:2px;line-height:1;color:color-mix(in srgb,currentColor 25%,transparent);direction:ltr}
+.stars::after{content:"★★★★★";position:absolute;left:0;top:0;width:var(--w);overflow:hidden;white-space:nowrap;color:var(--yellow)}
+html[data-mode=night] .s-ground .stars::after{color:var(--black)}
+@media (max-width:620px){.emp{grid-template-columns:1fr}.emp .ph{min-height:260px}}
+
+/* 7 חוקים */
+.states{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--s-item);align-items:end}
+.states > div{display:grid;gap:10px;justify-items:start}
+@media (max-width:1100px){.states{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.scale div{display:flex;align-items:center;gap:16px;padding:12px 0;border-top:1px solid var(--line)}
+.scale i{display:block;background:var(--hl);height:22px;border-radius:3px}
+.corner{background:var(--soft);min-height:130px;display:grid;place-items:center;font-weight:700;text-align:center;padding:12px}
+.mv{background:var(--soft);border-radius:var(--r-m);padding:20px;display:grid;gap:14px}
+.mv .track{height:38px;position:relative;border-radius:var(--r-s);background:var(--soft)}
+.mv .dot{position:absolute;top:5px;inset-inline-start:5px;width:28px;height:28px;border-radius:6px;background:var(--hl)}
+.mv:hover .dot,.mv:focus-visible .dot{inset-inline-start:calc(100% - 33px)}
+.mv:focus-visible{outline:2px solid var(--hl);outline-offset:0}
+pre.root{direction:ltr;text-align:left;background:var(--soft);border-radius:var(--r-m);padding:22px;font-size:15px;line-height:1.6;overflow:auto;font-family:ui-monospace,Consolas,monospace;max-height:340px}
+
+/* 8 קול */
+.say{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,22ch);gap:var(--s-in);align-items:end;padding:30px 0;border-top:1px solid var(--line)}
+.say b{font-family:var(--head);font-weight:700;font-size:var(--t2);line-height:.86;text-wrap:balance}
+.say s{font-size:var(--t4);line-height:1.4;opacity:.7}
+.say small{display:block;font-size:var(--t5);font-weight:700;letter-spacing:.04em;margin-bottom:6px}
+@media (max-width:820px){.say{grid-template-columns:1fr}}
+
+/* 9 סדרה */
+.post{aspect-ratio:1;border-radius:var(--r-m);padding:26px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.post .logo{font-size:30px;align-self:flex-start}
+.post h4{font-family:var(--head);font-weight:700;line-height:.82;text-wrap:balance}
+.post .demo{position:absolute;inset-inline-end:14px;top:14px;background:rgba(10,10,10,.85);color:#fff}
+.bill{border-radius:var(--r-m);background:var(--yellow);color:var(--black);display:grid;grid-template-columns:1.2fr 1fr;min-height:300px;overflow:hidden;position:relative}
+.bill h4{font-family:var(--head);font-weight:700;font-size:clamp(40px,4.4vw,72px);line-height:.82;padding:var(--s-in);align-self:center;text-wrap:balance}
+.bill .im{background:url("../4-חומרים/מהמצגת/s-002-002.png") 50% 14%/cover}
+.bill .demo,.car .demo{position:absolute;inset-inline-end:14px;top:14px;background:rgba(10,10,10,.85);color:#fff}
+.car{border-radius:var(--r-m);background:var(--yellow);color:var(--black);position:relative;padding:var(--s-in);display:grid;gap:8px;min-height:300px;align-content:end}
+.car svg{width:100%;height:auto}
+@media (max-width:900px){.bill{grid-template-columns:1fr}.bill .im{min-height:240px}}
+
+.end{padding-block:var(--s-out) calc(var(--s-out) + 60px);text-align:center;display:grid;gap:18px;justify-items:center}
+.end .logo{font-size:var(--t1)}
+.end p{max-width:46ch;font-weight:600}
+
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .js .rv{opacity:1;transform:none}
+  .stamp .ring{transform:none}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#l1">דלגו לשכבות</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="pin" viewBox="0 0 24 32"><path fill-rule="evenodd" d="M12 0C5.4 0 0 5.3 0 11.8 0 20.6 12 32 12 32s12-11.4 12-20.2C24 5.3 18.6 0 12 0zm0 17a5.2 5.2 0 1 1 0-10.4A5.2 5.2 0 0 1 12 17z"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M20 12H5m6-6-6 6 6 6"/></symbol>
+  <symbol id="x" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+  <symbol id="car" viewBox="0 0 96 48"><path d="M4 36V26l10-3 12-13h30l14 13 18 3 4 4v6h-8M24 36h36M40 10v13M14 23h56M86 20h8"/><circle cx="18" cy="37" r="6"/><circle cx="70" cy="37" r="6"/></symbol>
+  <symbol id="chain" viewBox="0 0 48 48"><rect x="4" y="15" width="24" height="18" rx="9"/><rect x="20" y="15" width="24" height="18" rx="9"/></symbol>
+  <symbol id="i1" viewBox="0 0 48 48"><path d="M6 20h36M12 20v22M36 20v22M19 20l5-11 5 11"/></symbol>
+  <symbol id="i2" viewBox="0 0 48 48"><path d="M10 42V15M38 42V15M10 20c6 13 22 13 28 0M4 42h12M32 42h12"/><circle cx="10" cy="10" r="4"/><circle cx="38" cy="10" r="4"/></symbol>
+  <symbol id="i3" viewBox="0 0 48 48"><path d="M6 25 25 6h17v17L23 42zM17 29l12-12"/><circle cx="34" cy="14" r="2.5"/></symbol>
+  <symbol id="i4" viewBox="0 0 48 48"><path d="M4 42V24l8-8 8 8v18M28 42V24l8-8 8 8v18M24 6v38"/></symbol>
+  <symbol id="i5" viewBox="0 0 48 48"><rect x="6" y="11" width="36" height="26"/><path d="M18 18l12 12M30 18 18 30"/></symbol>
+  <symbol id="i6" viewBox="0 0 48 48"><rect x="7" y="7" width="34" height="34"/><path d="M19 35V14h7a6.5 6.5 0 0 1 0 13h-7"/></symbol>
+  <symbol id="i7" viewBox="0 0 48 48"><path d="M10 6v36l4-3 4 3 4-3 4 3 4-3 4 3 4-3V6zM24 11v4M24 19v4M24 27v4M15 14h4M29 14h4M15 22h4M29 22h4"/></symbol>
+  <symbol id="i8" viewBox="0 0 48 48"><circle cx="24" cy="24" r="18" stroke-dasharray="7 5"/><path d="M11 24c4-7 9-10 13-10s9 3 13 10c-4 7-9 10-13 10s-9-3-13-10z"/><circle cx="24" cy="24" r="4"/></symbol>
+  <symbol id="i9" viewBox="0 0 48 48"><rect x="12" y="5" width="24" height="38"/><circle cx="24" cy="29" r="7"/><circle cx="24" cy="13" r="2.5"/></symbol>
+</svg>
+
+<!-- שער -->
+<header class="cover s-ground" id="top">
+  <svg class="cover-map" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <g stroke="currentColor" stroke-width="3" fill="none">
+      <path d="M0 150h1440M0 330h1440M0 520h1440M0 700h1440M0 840h1440"/>
+      <path d="M130 0v900M330 0v900M560 0v900M790 0v900M1010 0v900M1240 0v900"/>
+      <path d="M0 610 620 330l820-250M0 40l560 480 880 300"/>
+    </g>
+    <g stroke="currentColor" stroke-width="1.2" fill="none">
+      <path d="M0 240h1440M0 425h1440M0 770h1440M230 0v900M445 0v900M675 0v900M900 0v900M1125 0v900M1345 0v900"/>
+    </g>
+    <path d="M1240 60V330H790V520H330V840" stroke="currentColor" stroke-width="9" stroke-dasharray="1 26" stroke-linecap="round" fill="none"/>
+  </svg>
+
+  <div class="cover-top">
+    <span class="logo">GETARS<svg aria-hidden="true"><use href="#pin"/></svg></span>
+    <span>מערכת עיצוב · 29.12.2026</span>
+    <span>פרודיה. העסק לא אמיתי.</span>
+  </div>
+
+  <h1 class="sr">GetArs, מערכת עיצוב</h1>
+  <div class="cover-name" aria-hidden="true">
+    <span style="--i:0">G</span><span style="--i:1">E</span><span style="--i:2">T</span><span style="--i:3">A</span><span style="--i:4">R</span><span style="--i:5">S</span>
+  </div>
+
+  <div class="cover-product">
+    <img class="cv-day" src="../4-חומרים/חתוכים/hero-ars-3.png" alt="גבר עם פאוץ' ושרשרת זהב יוצא מטלפון שמציג מפה וסיכת מיקום" width="1264" height="1440">
+    <img class="cv-night" src="../4-חומרים/מהמצגת/s-001-000.png" alt="פאוץ' עור שחור עם שרשרת זהב ותליון בצורת סיכת מיקום" width="1264" height="1440">
+    <img class="cv-freha" src="../4-חומרים/מהמצגת/s-022-034.png" alt="תיק ורוד מרופד עם תליון בצורת סיכת מיקום" width="1264" height="1440">
+  </div>
+
+  <div class="stamp" aria-hidden="true">
+    <svg viewBox="0 0 200 200">
+      <defs><path id="circ" d="M100 100m-78 0a78 78 0 1 1 156 0a78 78 0 1 1-156 0"/></defs>
+      <g class="ring"><text><textPath href="#circ" textLength="486">GETARS · ערס לפי דרישה · עוד 2 דקות · סילבסטר 2027 · </textPath></text></g>
+      <use class="pin" href="#pin" x="80" y="72" width="40" height="54"/>
+    </svg>
+  </div>
+
+  <p class="note hand">תחליפו מצב למטה, והכל מתחלף
+    <svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><path d="M8 6c2 18 12 30 30 34M26 40h12V28"/></svg>
+  </p>
+
+  <div class="cover-bottom">
+    <div><b>9 שכבות</b></div>
+    <span>הסמל · הצבעים · הפונטים · האייקונים · התמונות · הרכיבים · החוקים · הקול · הסדרה</span>
+  </div>
+</header>
+
+<nav class="route" aria-label="השכבות">
+  <a href="#l1">1<span>הסמל</span></a><a href="#l2">2<span>הצבעים</span></a><a href="#l3">3<span>הפונטים</span></a>
+  <a href="#l4">4<span>האייקונים</span></a><a href="#l5">5<span>התמונות</span></a><a href="#l6">6<span>הרכיבים</span></a>
+  <a href="#l7">7<span>החוקים</span></a><a href="#l8">8<span>הקול</span></a><a href="#l9">9<span>הסדרה</span></a>
+</nav>
+
+<div class="modes" role="group" aria-label="מצב תצוגה">
+  <button type="button" data-set="day" aria-pressed="true">יום<i style="background-image:url('../4-חומרים/מהמצגת/s-002-002.png');background-position:78% 18%;background-size:260%"></i></button>
+  <button type="button" data-set="night" aria-pressed="false">לילה<i style="background-image:url('../4-חומרים/מהמצגת/s-001-000.png');background-position:50% 55%"></i></button>
+  <button type="button" data-set="freha" aria-pressed="false">GetFreha 2028<i style="background-image:url('../4-חומרים/מהמצגת/s-022-034.png');background-position:50% 50%"></i></button>
+</div>
+<div class="toast" role="status" aria-live="polite"></div>
+
+<main>
+
+<!-- 1 הסמל -->
+<section class="layer s-ink" id="l1">
+  <div class="wrap">
+    <div class="lhead rv">
+      <div><span class="k">שכבה 1</span><h2>הסמל</h2></div>
+      <p>שם באותיות דחוסות וסיכת מיקום. הסיכה תמיד אחרי השם, ותמיד בצבע של השם.</p>
+    </div>
+
+    <div class="grid g4 rv">
+      <div class="tile" style="background:#0A0A0A;color:#FDC602;box-shadow:inset 0 0 0 1px rgba(245,242,232,.25)"><span class="cap">על שחור</span><span class="logo">GETARS<svg aria-hidden="true"><use href="#pin"/></svg></span></div>
+      <div class="tile" style="background:#FDC602;color:#0A0A0A"><span class="cap">על צהוב</span><span class="logo">GETARS<svg aria-hidden="true"><use href="#pin"/></svg></span></div>
+      <div class="tile" style="background:#F5F2E8;color:#0A0A0A"><span class="cap">על בהיר</span><span class="logo">GETARS<svg aria-hidden="true"><use href="#pin"/></svg></span></div>
+      <div class="tile" style="background:#FF5CA8;color:#0A0A0A"><span class="cap">GetFreha 2028</span><span class="logo">GETFREHA<svg aria-hidden="true"><use href="#pin"/></svg></span></div>
+    </div>
+
+    <h3 class="sub rv">רשת הבנייה</h3>
+    <div class="grid g3 rv">
+      <div class="build"><span class="cap">הסיכה</span>
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <path class="gl" d="M0 10h100M0 50h100M0 90h100M20 0v100M50 0v100M80 0v100"/><circle class="gl" cx="50" cy="39.5" r="13"/><circle class="gl" cx="50" cy="39.5" r="30"/>
+          <use href="#pin" x="20" y="10" width="60" height="80" fill="currentColor"/>
+        </svg></div>
+      <div class="build"><span class="cap">השם והסיכה</span>
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <path class="gl" d="M0 34h100M0 66h100M4 0v100M79 0v100M82 0v100M96 0v100"/>
+          <text x="4" y="66" direction="ltr" style="direction:ltr" font-family="Karantina" font-weight="700" font-size="42.5" textLength="75" lengthAdjust="spacingAndGlyphs" fill="currentColor">GETARS</text>
+          <use href="#pin" x="82" y="40" width="14" height="26" fill="currentColor" preserveAspectRatio="none"/>
+        </svg></div>
+      <div class="build"><span class="cap">אייקון האפליקציה</span>
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <rect x="15" y="15" width="70" height="70" rx="16" fill="var(--hl)"/>
+          <path class="gl" d="M0 15h100M0 85h100M15 0v100M85 0v100M0 50h100M50 0v100"/>
+          <use href="#pin" x="35" y="30" width="30" height="40" fill="#0A0A0A"/>
+        </svg></div>
+    </div>
+
+    <h3 class="sub rv">לא עושים</h3>
+    <div class="grid g3 rv">
+      <div class="dont"><span class="logo" style="transform:scaleX(1.7)">GETARS<svg aria-hidden="true"><use href="#pin"/></svg></span><p>לא מותחים<svg class="ico" aria-hidden="true"><use href="#x"/></svg></p></div>
+      <div class="dont"><span class="logo">GETARS<svg aria-hidden="true" style="fill:#C9972B"><use href="#pin"/></svg></span><p>לא צובעים את הסיכה בצבע אחר<svg class="ico" aria-hidden="true"><use href="#x"/></svg></p></div>
+      <div class="dont" style="background:url('../4-חומרים/מהמצגת/s-004-006.png') 50% 40%/cover;color:#fff"><span class="logo">GETARS<svg aria-hidden="true"><use href="#pin"/></svg></span><p style="background:#0A0A0A;padding:6px 12px;border-radius:5px;align-self:flex-start">לא שמים על תמונה עמוסה<svg class="ico" aria-hidden="true"><use href="#x"/></svg></p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 הצבעים -->
+<section class="layer s-paper" id="l2">
+  <div class="wrap">
+    <div class="lhead rv">
+      <div><span class="k">שכבה 2</span><h2>הצבעים</h2></div>
+      <p>שלושה צבעים בלבד. צהוב אחד, שחור אחד, לבן אחד. לוחצים על צבע כדי להעתיק את הקוד.</p>
+    </div>
+    <div class="grid g3 rv">
+      <button type="button" class="color" data-copy="#FDC602" style="background:#FDC602;color:#0A0A0A">
+        <span class="role">60</span>
+        <span class="obj" style="background-image:url('../4-חומרים/מהמצגת/s-013-020.png');background-position:50% 8%"></span>
+        <span class="info"><b>צהוב עוד 2 דקות</b><code>#FDC602</code><span>הקרקע. רוב המסך.</span></span>
+      </button>
+      <button type="button" class="color" data-copy="#0A0A0A" style="background:#0A0A0A;color:#F5F2E8">
+        <span class="role">30</span>
+        <span class="obj" style="background-image:url('../4-חומרים/מהמצגת/s-001-000.png');background-position:50% 50%"></span>
+        <span class="info"><b>שחור חלונות כהים</b><code>#0A0A0A</code><span>הטקסט, הכפתורים, אזורי הלילה.</span></span>
+      </button>
+      <button type="button" class="color" data-copy="#FFFFFF" style="background:#FFFFFF;color:#0A0A0A">
+        <span class="role">10</span>
+        <span class="obj" style="background-image:url('../4-חומרים/מהמצגת/s-002-002.png');background-size:250%;background-position:88% 42%"></span>
+        <span class="info"><b>לבן גופייה</b><code>#FFFFFF</code><span>ההדגשה. מילה אחת בכותרת, קבלה, שדה.</span></span>
+      </button>
+    </div>
+
+    <h3 class="sub rv">הפלטה המורחבת</h3>
+    <div class="grid g4 rv">
+      <button type="button" class="sw" data-copy="#F5F2E8" style="background:#F5F2E8;color:#0A0A0A;box-shadow:inset 0 0 0 1px rgba(10,10,10,.2)">נייר<small>רקע בהיר רגוע</small><code>#F5F2E8</code></button>
+      <button type="button" class="sw" data-copy="#C9972B" style="background:#C9972B;color:#0A0A0A">זהב שרשרת<small>רק בתמונות ובאביזרים</small><code>#C9972B</code></button>
+      <button type="button" class="sw" data-copy="#FF5CA8" style="background:#FF5CA8;color:#0A0A0A">ורוד פריחה<small>רק ל-GetFreha 2028</small><code>#FF5CA8</code></button>
+      <button type="button" class="sw" data-copy="#C4261D" style="background:#C4261D;color:#fff">אדום טעות<small>רק לשגיאה בשדה</small><code>#C4261D</code></button>
+    </div>
+
+    <h3 class="sub rv">מה קריא על מה</h3>
+    <div class="rv" style="overflow-x:auto"><table class="read" id="read"><caption class="sr">יחס ניגודיות בין צבעי הטקסט לצבעי הרקע</caption></table></div>
+  </div>
+</section>
+
+<!-- 3 הפונטים -->
+<section class="layer s-ground" id="l3">
+  <div class="wrap">
+    <div class="lhead rv">
+      <div><span class="k">שכבה 3</span><h2>הפונטים</h2></div>
+      <p>אחד צועק כמו שלט, אחד מדבר ברור, ואחד כותב פתק על השמשה.</p>
+    </div>
+    <div class="type rv">
+      <div class="big" aria-hidden="true">אח</div>
+      <div>
+        <div class="fcard k"><span class="cap">כותרות · Karantina 700</span><h3>למה להסתבך כשאפשר לקרוא לאח?</h3><p class="abc">אבגדהוזחטיכלמנסעפצקרשת ךםןףץ 0123456789 ₪ ״ ׳</p></div>
+        <div class="fcard"><span class="cap">טקסט, כפתורים ושדות · Assistant 400 / 700</span><h3>במקום נהג או שליח, מגיע ערס.</h3><p class="abc">אבגדהוזחטיכלמנסעפצקרשת ךםןףץ 0123456789 ₪ ״ ׳</p></div>
+        <div class="fcard h"><span class="cap" style="font-family:var(--text)">פתק · Playpen Sans Hebrew · פרט אחד במסך</span><h3>סע, סע, יש לך ים</h3><p class="abc">אבגדהוזחטיכלמנסעפצקרשת 0123456789</p></div>
+      </div>
+    </div>
+    <h3 class="sub rv">5 גדלים</h3>
+    <div class="sizes rv">
+      <div><span>שלט · 110 עד 270</span><b style="font-family:var(--head);font-size:var(--t1)">עוד 2 דקות</b></div>
+      <div><span>כותרת · 54 עד 108</span><b style="font-family:var(--head);font-size:var(--t2)">הערס שלך בדרך</b></div>
+      <div><span>כותרת משנה · 26 עד 40</span><b style="font-family:var(--head);font-size:var(--t3)">מכיר אישית את הבעלים</b></div>
+      <div><span>טקסט · 21</span><b style="font-size:var(--t4);font-weight:400;line-height:1.5;white-space:normal">גם אם המקום נפתח הבוקר. נקרא מהספה בקצה הסלון.</b></div>
+      <div><span>פצפון · 15</span><b style="font-size:var(--t5);line-height:1.5">תוויות, מספרי תחנות, אותיות קטנות</b></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 האייקונים -->
+<section class="layer s-ink" id="l4">
+  <div class="wrap">
+    <div class="lhead rv">
+      <div><span class="k">שכבה 4</span><h2>האייקונים</h2></div>
+      <p>קו עבה אחד, פינות חדות, בלי מילוי. כמו תמרור, לא כמו אפליקציה חמודה.</p>
+    </div>
+    <div class="grid g3 rv" style="gap:var(--s-in)">
+      <div class="sym"><svg class="ico solid" aria-hidden="true"><use href="#pin"/></svg><div><b>בדרך</b><small>הסיכה. איפה הערס עכשיו.</small></div></div>
+      <div class="sym"><svg class="ico" aria-hidden="true" style="stroke-width:3.5"><use href="#car"/></svg><div><b>איביזה</b><small>האיביזה. מה שזז על המפה.</small></div></div>
+      <div class="sym"><svg class="ico" aria-hidden="true" style="stroke-width:3.5"><use href="#chain"/></svg><div><b>אח</b><small>השרשרת. מפרידה בין אזורים.</small></div></div>
+    </div>
+    <h3 class="sub rv">9 השירותים</h3>
+    <div class="icons rv">
+      <div><svg class="ico" aria-hidden="true"><use href="#i1"/></svg>שולחן במסעדה מלאה</div>
+      <div><svg class="ico" aria-hidden="true"><use href="#i2"/></svg>כניסה למועדונים</div>
+      <div><svg class="ico" aria-hidden="true"><use href="#i3"/></svg>התמקחות על מחירים</div>
+      <div><svg class="ico" aria-hidden="true"><use href="#i4"/></svg>סכסוכי שכנים</div>
+      <div><svg class="ico" aria-hidden="true"><use href="#i5"/></svg>ביטול מנויים</div>
+      <div><svg class="ico" aria-hidden="true"><use href="#i6"/></svg>הכוונה בחניה</div>
+      <div><svg class="ico" aria-hidden="true"><use href="#i7"/></svg>חלוקת חשבון</div>
+      <div><svg class="ico" aria-hidden="true"><use href="#i8"/></svg>זיהוי בסטורי</div>
+      <div><svg class="ico" aria-hidden="true"><use href="#i9"/></svg>מוזיקה לאירועים</div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 התמונות -->
+<section class="layer s-paper" id="l5">
+  <div class="wrap">
+    <div class="lhead rv">
+      <div><span class="k">שכבה 5</span><h2>התמונות</h2></div>
+      <p>כולם מצולמים אותו דבר. רקע צהוב חלק, שחור מבריק, אביזר זהב אחד ומספר.</p>
+    </div>
+    <div class="grid g4 rv">
+      <div class="shot"><img src="../4-חומרים/מהמצגת/s-007-008.png" alt="בובת ראווה שחורה עם שרשרת זהב ומספר 01" loading="lazy" width="1148" height="1440"></div>
+      <div class="shot"><img src="../4-חומרים/מהמצגת/s-010-014.png" alt="בובת ראווה שחורה עם אביזר זהב ומספר 04" loading="lazy" width="1148" height="1440"></div>
+      <div class="shot"><img src="../4-חומרים/מהמצגת/s-013-020.png" alt="בובת ראווה שחורה עם אביזר זהב ומספר 06" loading="lazy" width="1148" height="1440"></div>
+      <div class="shot"><img src="../4-חומרים/מהמצגת/s-017-028.png" alt="בובת ראווה שחורה עם אביזר זהב ומספר 09" loading="lazy" width="1148" height="1440"></div>
+    </div>
+
+    <div class="grid g2 rv" style="margin-top:var(--s-group);gap:var(--s-in);align-items:start">
+      <div>
+        <h3 class="sub" style="margin-top:0">הכלל</h3>
+        <ol class="rules">
+          <li>חזה ומעלה, מהחזית, ראש במרכז. לא חותכים באמצע הפנים.</li>
+          <li>רקע צהוב אחיד #FDC602, כדי שהתמונה תיבלע בדף בלי מסגרת.</li>
+          <li>אביזר זהב אחד שמספר מה ההתמחות: אוזניות, שרשרת, משקפיים.</li>
+          <li>המספר של העובד גדול על החולצה. הוא חלק מהתמונה, לא כיתוב מעליה.</li>
+        </ol>
+      </div>
+      <div>
+        <h3 class="sub" style="margin-top:0">החברים האמיתיים</h3>
+        <p style="font-weight:600;margin-bottom:16px">9 התמונות של החברים עוברות את אותו טיפול: חיתוך, רקע צהוב, משקפי שמש ושרשרת, מספר. עדיין לא נערכו.</p>
+        <div class="grid g3" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+          <div class="wait"><div><b>02</b>ממתין לעריכה</div></div>
+          <div class="wait"><div><b>05</b>ממתין לעריכה</div></div>
+          <div class="wait"><div><b>08</b>ממתין לעריכה</div></div>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="sub rv">הערכה, חלק אחרי חלק</h3>
+    <div class="grid g4 rv">
+      <div class="part" style="background-image:url('../4-חומרים/מהמצגת/s-001-000.png');background-size:118%;background-position:50% 50%"><span class="cap">הפאוץ'</span></div>
+      <div class="part" style="background-image:url('../4-חומרים/מהמצגת/s-001-000.png');background-size:300%;background-position:50% 20%"><span class="cap">המשקפיים</span></div>
+      <div class="part" style="background-image:url('../4-חומרים/מהמצגת/s-001-000.png');background-size:300%;background-position:30% 46%"><span class="cap">השרשרת</span></div>
+      <div class="part" style="background-image:url('../4-חומרים/מהמצגת/s-001-000.png');background-size:300%;background-position:50% 76%"><span class="cap">הסיכה</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 הרכיבים -->
+<section class="layer s-ground" id="l6">
+  <div class="wrap">
+    <div class="lhead rv">
+      <div><span class="k">שכבה 6</span><h2>הרכיבים</h2></div>
+      <p>הכל לחיץ. בוחרים בעיה וחבילה, והקבלה מתעדכנת.</p>
+    </div>
+
+    <div class="order rv">
+      <div class="panel">
+        <h3>מה הבעיה?</h3>
+        <div class="chips" id="services" role="group" aria-label="בחירת שירות"></div>
+        <h3>איזה חבילה?</h3>
+        <div class="packs" id="packs" role="group" aria-label="בחירת חבילה"></div>
+        <div class="field"><label for="where">לאן להגיע?</label><input id="where" type="text" placeholder="רחוב ומספר" autocomplete="off"></div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <a class="btn fill" href="#l6">להזמנת ערס<svg class="ico" aria-hidden="true"><use href="#arrow"/></svg></a>
+          <a class="btn line" href="#l6">לכל החבילות</a>
+        </div>
+      </div>
+      <div>
+        <div class="receipt" aria-live="polite">
+          <span class="logo"><span data-brand>GETARS</span><svg aria-hidden="true"><use href="#pin"/></svg></span>
+          <dl>
+            <div><dt>שירות</dt><dd id="r-svc"></dd></div>
+            <div><dt>חבילה</dt><dd id="r-pack"></dd></div>
+            <div><dt>מי מגיע</dt><dd id="r-who"></dd></div>
+            <div><dt>רכב</dt><dd id="r-car"></dd></div>
+            <div><dt>זמן הגעה</dt><dd>עוד 2 דקות</dd></div>
+            <div class="tot"><dt>לתשלום</dt><dd id="r-price"></dd></div>
+          </dl>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="sub rv">כרטיס עובד</h3>
+    <div class="emp rv" style="max-width:980px">
+      <div class="ph"><img src="../4-חומרים/מהמצגת/s-012-018.png" alt="בובת ראווה שחורה עם אוזניות זהב ומספר 05" loading="lazy" width="1148" height="1440"></div>
+      <div class="tx">
+        <span class="num">05</span>
+        <h3>המנתק</h3>
+        <span class="cap">ביטול מנויים</span>
+        <div class="rate"><b>3.6</b><span class="stars" style="--w:72%" role="img" aria-label="דירוג 3.6 מתוך 5">★★★★★</span></div>
+        <q>ביקשתי שינתק אותי מהכבלים. הוא סגר לי טריפל. אין לי טלוויזיה.</q>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 החוקים -->
+<section class="layer s-ink" id="l7">
+  <div class="wrap">
+    <div class="lhead rv">
+      <div><span class="k">שכבה 7</span><h2>החוקים</h2></div>
+      <p>מצבים, מידות ותנועה. מה שכתוב כאן נכנס לקוד כמו שהוא.</p>
+    </div>
+
+    <h3 class="sub rv" style="margin-top:0">כפתור</h3>
+    <div class="states rv">
+      <div><span class="cap">רגיל</span><span class="btn fill">להזמנה<svg class="ico" aria-hidden="true"><use href="#arrow"/></svg></span></div>
+      <div><span class="cap">ריחוף</span><span class="btn fill is-hover">להזמנה<svg class="ico" aria-hidden="true"><use href="#arrow"/></svg></span></div>
+      <div><span class="cap">לחיצה</span><span class="btn fill is-press">להזמנה<svg class="ico" aria-hidden="true"><use href="#arrow"/></svg></span></div>
+      <div><span class="cap">פוקוס</span><span class="btn fill is-focus">להזמנה<svg class="ico" aria-hidden="true"><use href="#arrow"/></svg></span></div>
+      <div><span class="cap">משני</span><span class="btn line">לחבילות</span></div>
+      <div><span class="cap">לא זמין</span><span class="btn is-off">להזמנה</span></div>
+    </div>
+
+    <h3 class="sub rv">שדה</h3>
+    <div class="grid g4 rv">
+      <div class="field"><span class="cap">רגיל</span><input type="text" placeholder="רחוב ומספר" aria-label="דוגמה לשדה רגיל"></div>
+      <div class="field"><span class="cap">פוקוס</span><input class="is-focus" type="text" value="הרצל 12" aria-label="דוגמה לשדה בפוקוס"></div>
+      <div class="field"><span class="cap">שגיאה</span><input class="is-err" type="text" value="למטה" aria-label="דוגמה לשדה עם שגיאה" aria-invalid="true"><span class="msg">חסר רחוב ומספר.</span></div>
+      <div class="field"><span class="cap">לא זמין</span><input type="text" value="יום שישי בצהריים" disabled aria-label="דוגמה לשדה לא זמין"></div>
+    </div>
+
+    <div class="grid g2 rv" style="gap:var(--s-in);margin-top:var(--s-group);align-items:start">
+      <div>
+        <h3 class="sub" style="margin-top:0">רווחים</h3>
+        <div class="scale">
+          <div><i style="width:160px"></i><span><b>בין אזורים</b> · 88 עד 160</span></div>
+          <div><i style="width:48px"></i><span><b>בין קבוצות</b> · 48</span></div>
+          <div><i style="width:40px"></i><span><b>שוליים פנימיים</b> · 22 עד 40</span></div>
+          <div><i style="width:14px"></i><span><b>בתוך קבוצה</b> · 14</span></div>
+        </div>
+      </div>
+      <div>
+        <h3 class="sub" style="margin-top:0">פינות</h3>
+        <div class="grid g3" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+          <div class="corner" style="border-radius:5px">5<br>תווית</div>
+          <div class="corner" style="border-radius:12px">12<br>כפתור, שדה, תמונה</div>
+          <div class="corner" style="border-radius:24px">24<br>כרטיס גדול</div>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="sub rv">תנועה · עוברים עם העכבר</h3>
+    <div class="grid g3 rv">
+      <div class="mv" tabindex="0"><b>ריחוף</b><span class="cap">350 אלפיות · ease-out</span><div class="track"><span class="dot" style="transition:inset-inline-start .35s var(--ease-out)"></span></div></div>
+      <div class="mv" tabindex="0"><b>עצירה בתחנה</b><span class="cap">900 אלפיות · ease-out</span><div class="track"><span class="dot" style="transition:inset-inline-start .9s var(--ease-out)"></span></div></div>
+      <div class="mv" tabindex="0"><b>יציאה לדרך</b><span class="cap">1400 אלפיות · ease-in-out</span><div class="track"><span class="dot" style="transition:inset-inline-start 1.4s var(--ease-in-out)"></span></div></div>
+    </div>
+
+    <div class="grid g2 rv" style="gap:var(--s-in);margin-top:var(--s-group);align-items:start">
+      <div>
+        <h3 class="sub" style="margin-top:0">5 כללים למסך המסיבה</h3>
+        <ol class="rules">
+          <li>טקסט רץ 21 ומעלה. קוראים אותו מהספה.</li>
+          <li>דבר אחד זז בכל רגע. האיביזה או הטקסט, לא שניהם.</li>
+          <li>כל גלילה חושפת פאנץ' אחד, ואז שקט עד הגלילה הבאה.</li>
+          <li>הסאונד כבוי עד שלוחצים.</li>
+          <li>הכל עובד בגלילה בלבד. מי שגוללת לא צריכה הסבר.</li>
+        </ol>
+      </div>
+      <div>
+        <h3 class="sub" style="margin-top:0">הטוקנים</h3>
+        <pre class="root" id="root" tabindex="0">:root{
+  --yellow:#FDC602; --black:#0A0A0A; --white:#FFFFFF;
+  --paper:#F5F2E8; --gold:#C9972B; --pink:#FF5CA8; --error:#C4261D;
+  --head:"Karantina",sans-serif;
+  --text:"Assistant",sans-serif;
+  --hand:"Playpen Sans Hebrew",cursive;
+  --t1:clamp(110px,17vw,270px);
+  --t2:clamp(54px,7vw,108px);
+  --t3:clamp(26px,2.6vw,40px);
+  --t4:21px; --t5:15px;
+  --s-out:clamp(88px,10vw,160px);
+  --s-in:clamp(22px,2.6vw,40px);
+  --s-group:48px; --s-item:14px;
+  --r-s:5px; --r-m:12px; --r-l:24px;
+  --ease-out:cubic-bezier(.23,1,.32,1);
+  --ease-in-out:cubic-bezier(.77,0,.175,1);
+}</pre>
+        <button type="button" class="btn line" id="copyroot" style="margin-top:14px">להעתיק את הטוקנים</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 8 הקול -->
+<section class="layer s-paper" id="l8">
+  <div class="wrap">
+    <div class="lhead rv">
+      <div><span class="k">שכבה 8</span><h2>הקול</h2></div>
+      <p>הכותרות מדברות כמו סטארטאפ מול משקיעים. הכפתורים וההודעות מדברים כמו האח.</p>
+    </div>
+    <div class="rv">
+      <div class="say"><div><small>כך כן · כותרת</small><b>תשתית ערסים לפי דרישה. <span class="mark">בפריסה ארצית.</span></b></div><div><small>כך לא</small><s>יש לנו מלא ערסים בכל מקום, תזמינו!</s></div></div>
+      <div class="say"><div><small>כך כן · הודעת מערכת</small><b>הערס שלך בדרך. עוד 2 דקות.</b></div><div><small>כך לא</small><s>הזמנתך התקבלה ותטופל בהקדם האפשרי.</s></div></div>
+      <div class="say"><div><small>כך כן · אישור</small><b>סגור אח. מטופל.</b></div><div><small>כך לא</small><s>הפעולה בוצעה בהצלחה!</s></div></div>
+      <div class="say"><div><small>כך כן · אותיות קטנות</small><b>אפשר לבטל. תגיד לו בעצמך.</b></div><div><small>כך לא</small><s>ניתן לבטל בכל עת בלחיצת כפתור.</s></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 9 הסדרה -->
+<section class="layer s-ink" id="l9">
+  <div class="wrap">
+    <div class="lhead rv">
+      <div><span class="k">שכבה 9</span><h2>הסדרה</h2></div>
+      <p>אותם שלושה צבעים, אותם פונטים, אותו קול. בכל מקום שהמותג מופיע.</p>
+    </div>
+    <div class="grid g3 rv">
+      <div class="post" style="background:#FDC602;color:#0A0A0A"><span class="demo">הדמיה</span><span class="logo">GETARS<svg aria-hidden="true"><use href="#pin"/></svg></span><h4 style="font-size:clamp(84px,10.5vw,170px)">עוד 2 דקות</h4></div>
+      <div class="post" style="background:#0A0A0A;color:#F5F2E8;box-shadow:inset 0 0 0 1px rgba(245,242,232,.25)"><span class="demo" style="background:#FDC602;color:#0A0A0A">הדמיה</span><span class="logo" style="color:#FDC602">GETARS<svg aria-hidden="true"><use href="#pin"/></svg></span><h4 style="font-size:clamp(44px,4.8vw,78px)">ביום שישי בצהריים אין ערסים זמינים באזור שלך. <span style="color:#FDC602">כולם בתספורת.</span></h4></div>
+      <div class="post" style="background:#FDC602 url('../4-חומרים/מהמצגת/s-013-020.png') 50% 0/cover;color:#0A0A0A"><span class="demo">הדמיה</span><span class="logo">GETARS<svg aria-hidden="true"><use href="#pin"/></svg></span><h4 style="font-size:clamp(64px,7.5vw,120px);background:#FDC602;margin:0 -26px -26px;padding:16px 26px 20px;display:flex;align-items:baseline;gap:16px">5.0<span style="font-size:.3em;line-height:1.1">המנהלת · שירות לקוחות</span></h4></div>
+    </div>
+    <div class="grid g-bill rv" style="margin-top:var(--s-item);grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)">
+      <div class="bill"><span class="demo">הדמיה · שלט חוצות</span><h4>למה להסתבך כשאפשר <span class="mark" style="--hl:#fff">לקרוא לאח?</span></h4><div class="im" role="img" aria-label="גבר עם פאוץ' יוצא מטלפון"></div></div>
+      <div class="car"><span class="demo">הדמיה · האיביזה</span>
+        <svg viewBox="0 0 192 96" aria-hidden="true">
+          <g fill="none" stroke="#0A0A0A" stroke-width="5" stroke-linejoin="miter"><path d="M8 72V52l20-6 24-26h60l28 26 36 6 8 8v12h-16M48 72h72M80 20v26M28 46h112M172 40h16"/><circle cx="36" cy="74" r="12"/><circle cx="140" cy="74" r="12"/></g>
+          <text x="96" y="65" direction="ltr" style="direction:ltr" text-anchor="middle" font-family="Karantina" font-weight="700" font-size="17" fill="#0A0A0A" letter-spacing="1">GETARS</text>
+        </svg>
+        <b style="font-family:var(--head);font-size:var(--t3);line-height:1">סיאט איביזה</b>
+        <span style="font-weight:600;font-size:17px">זה שרטוט בלבד. מוקאפ אמיתי של הרכב, הפאוץ' והשלט נייצר אחרי שהלוגו מאושר.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="end s-ground">
+  <span class="logo"><span data-brand>GETARS</span><svg aria-hidden="true"><use href="#pin"/></svg></span>
+  <p>פרודיה לסילבסטר 2027. GetArs הוא לא עסק אמיתי, ואף ערס לא נפגע בהכנת המערכת.</p>
+</footer>
+
+</main>
+
+<script>
+document.documentElement.classList.add('js');
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+
+/* מצבים */
+const BR={day:'GETARS',night:'GETARS',freha:'GETFREHA'};
+function setMode(m){
+  document.documentElement.dataset.mode=m;
+  $$('.modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.set===m));
+  $$('[data-brand]').forEach(e=>e.textContent=BR[m]);
+  $('#r-car')&&renderOrder();
+}
+$$('.modes button').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.set)));
+
+/* העתקה */
+const toast=$('.toast');let tt;
+function say(t){toast.textContent=t;toast.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove('on'),1600)}
+function copy(t,msg){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>say(msg),()=>say(t))}
+$$('[data-copy]').forEach(b=>b.addEventListener('click',()=>copy(b.dataset.copy,'הועתק '+b.dataset.copy)));
+$('#copyroot').addEventListener('click',()=>copy($('#root').textContent,'הטוקנים הועתקו'));
+
+/* מה קריא על מה */
+const C=[['צהוב','#FDC602'],['שחור','#0A0A0A'],['לבן','#FFFFFF'],['נייר','#F5F2E8'],['ורוד','#FF5CA8']];
+const lum=h=>{const v=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(c=>c<=.03928?c/12.92:((c+.055)/1.055)**2.4);return .2126*v[0]+.7152*v[1]+.0722*v[2]};
+const ratio=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+(function(){
+  let h='<thead><tr><th scope="col">טקסט \\ רקע</th>'+C.map(c=>'<th scope="col">'+c[0]+'</th>').join('')+'</tr></thead><tbody>';
+  C.forEach(t=>{h+='<tr><th scope="row">'+t[0]+'</th>';
+    C.forEach(b=>{if(t===b){h+='<td style="opacity:.25">·</td>';return}
+      const r=ratio(t[1],b[1]),v=r>=4.5?'✓ כל טקסט':r>=3?'✓ כותרות בלבד':'✗ לא',safe=ratio('#0A0A0A',b[1])>=ratio('#FFFFFF',b[1])?'#0A0A0A':'#FFFFFF';
+      h+='<td style="background:'+b[1]+';color:'+t[1]+(b[1]==='#F5F2E8'||b[1]==='#FFFFFF'?';box-shadow:inset 0 0 0 1px rgba(10,10,10,.15)':'')+'"><b>אח</b><span style="color:'+safe+'">'+v+' <small>'+r.toFixed(1)+':1</small></span></td>'});
+    h+='</tr>'});
+  $('#read').insertAdjacentHTML('beforeend',h+'</tbody>');
+})();
+
+/* הזמנה */
+const SV=[['שולחן במסעדה מלאה','06 המנהלת'],['כניסה למועדונים','02 המקושר'],['התמקחות על מחירים','04 המתמקח'],['סכסוכי שכנים','01 עידו הקטן'],['ביטול מנויים','05 המנתק'],['הכוונה בחניה','03 החיישן'],['חלוקת חשבון','07 רואה החשבון'],['זיהוי בסטורי','08 החוקרת'],['מוזיקה לאירועים','09 הדי־ג\'יי']];
+const PK=[['Basic','29.90','מגיע בכפכפים עם פאוץ\'.','ברגל, בכפכפים'],['Premium','69.90','מגיע בסיאט איביזה עם שני בני דודים.','סיאט איביזה'],['VIP','149.90','מכיר אישית את הבעלים.','סיאט איביזה']];
+let sv=0,pk=1;
+$('#services').innerHTML=SV.map((s,i)=>'<button type="button" class="chip" data-i="'+i+'" aria-pressed="'+(i===sv)+'">'+s[0]+'</button>').join('');
+$('#packs').innerHTML=PK.map((p,i)=>'<button type="button" class="pack" data-i="'+i+'" aria-pressed="'+(i===pk)+'"><span>'+p[0]+'</span><b>'+p[1]+' ₪</b><small>'+p[2]+'</small></button>').join('');
+function renderOrder(){
+  $$('#services .chip').forEach((b,i)=>b.setAttribute('aria-pressed',i===sv));
+  $$('#packs .pack').forEach((b,i)=>b.setAttribute('aria-pressed',i===pk));
+  $('#r-svc').textContent=SV[sv][0];$('#r-pack').textContent=PK[pk][0];$('#r-who').textContent=SV[sv][1];
+  $('#r-car').textContent=PK[pk][3];$('#r-price').textContent=PK[pk][1]+' ₪';
+}
+$('#services').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){sv=+b.dataset.i;renderOrder()}});
+$('#packs').addEventListener('click',e=>{const b=e.target.closest('.pack');if(b){pk=+b.dataset.i;renderOrder()}});
+renderOrder();
+
+/* כניסה בגלילה, פעם אחת */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px'});
+$$('.rv').forEach(e=>io.observe(e));
+
+/* המסלול בצד והחותמת */
+const links=$$('.route a'),secs=links.map(a=>$(a.getAttribute('href'))),ring=$('.stamp .ring');
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function onScroll(){
+  const y=scrollY+innerHeight*.4;let on=-1;
+  secs.forEach((s,i)=>{if(s.offsetTop<=y)on=i});
+  links.forEach((a,i)=>{a.classList.toggle('on',i===on);i===on?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current')});
+  if(!still&&scrollY<innerHeight)ring.style.setProperty('--rot',(scrollY*.12)+'deg');
+}
+addEventListener('scroll',onScroll,{passive:true});onScroll();
+</script>
+</body>
+</html>
