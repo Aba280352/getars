@@ -23,11 +23,11 @@ const SERVICES = [
 const PACKS = [
   { name: 'Basic', price: '29.90', car: 'ברגל, בכפכפים', text: 'מגיע בכפכפים עם פאוץ\'. מכיר את החוק לפי מה שחבר סיפר לו.' },
   { name: 'Premium', price: '69.90', car: 'סיאט איביזה', text: 'מגיע בסיאט איביזה עם שני בני דודים, שאחד מהם עובד בעירייה.' },
-  { name: 'VIP', price: '149.90', car: 'סיאט איביזה', text: 'מכיר אישית את הבעלים, גם אם המקום נפתח הבוקר.' },
+  { name: 'VIP', price: '149.90', car: 'סיאט איביזה פרו מקס 360', text: 'מכיר אישית את הבעלים, גם אם המקום נפתח הבוקר.' },
 ];
 // השיוך לכינויים הוא של Claude (עידו נתן שמות לפי סדר התמונות). x,y: המקום על המפה
 const TEAM = [
-  { n: '01', nick: 'עידו הקטן', role: 'סכסוכי שכנים', rate: 4.8, more: 'גובה 1.70 ונוכחות של 2.15.', say: 'אח יקר, אני מדבר איתך יפה. זה היפה.', who: 'עידו', photo: 'w01.webp', x: 60, y: 128 },
+  { n: '01', nick: 'עידו הקטן', role: 'סכסוכי שכנים', rate: 4.8, more: 'גובה 1.70 ונוכחות של 2.15.', say: 'אח יקר, אני מדבר איתך יפה. אל תעלה על הסעיף.', who: 'עידו', photo: 'w01.webp', x: 60, y: 128 },
   { n: '02', nick: 'המקושר', role: 'כניסה למועדונים', rate: 4.2, say: 'תגיד שאתה איתי. שואלים מי זה אני? תגיד אח שלו.', who: 'אורי', photo: 'w02.webp', x: 114, y: 154 },
   { n: '03', nick: 'החיישן', role: 'הכוונה בחניה', rate: 2.1, say: 'בוא בוא בוא, יש לך ים. הופה.', more: 'ביקורת לקוח: ״שאלתי כמה נשאר לי מאחורה. הוא אמר: רק הפנס השמאלי.״', who: 'מקס', photo: 'w06.webp', x: 248, y: 130 },
   { n: '04', nick: 'המתמקח', role: 'משא ומתן', rate: 4.9, more: 'ביקורת לקוח: ״הוא הוריד את המחיר בחצי. אני הייתי המוכר.״', say: 'כמה? לא, כמה לאח שלך?', who: 'אלון', photo: 'w04.webp', x: 300, y: 158 },
@@ -51,7 +51,7 @@ const V = [40, 112, 180, 250, 318], H = [34, 96, 152, 208, 268, 330, 400];
 const map = `<svg viewBox="0 0 360 440" preserveAspectRatio="xMidYMin slice">
   <defs><clipPath id="av"><circle r="16"/></clipPath></defs>
   <rect width="360" height="440" class="m-bg"/>
-  <g class="m-st">${V.map((x) => `<path d="M${x} 0V440"/>`).join('')}${H.map((y) => `<path d="M0 ${y}H360"/>`).join('')}<path d="M0 300 360 236" class="m-av"/></g>
+  <g class="m-st">${[-104, -32, ...V, 390, 462].map((x) => `<path d="M${x} -40V900"/>`).join('')}${[...H, 462, 524, 586, 648, 710].map((y) => `<path d="M-160 ${y}H520"/>`).join('')}<path d="M-160 328.4 520 207.6" class="m-av"/></g>
   <rect x="120" y="276" width="52" height="46" class="m-park"/><rect x="258" y="42" width="52" height="46" class="m-park"/>
   <path id="route" class="m-route" d="M0 0"/>
   <circle class="m-radar" cx="${ME.x}" cy="${ME.y}" r="12"/>
@@ -72,7 +72,7 @@ const screen = `
 <div class="status" aria-hidden="true"><b id="clock" dir="ltr">21:30</b><i></i><span dir="ltr">5G</span></div>
 <div class="map" aria-hidden="true">${map}</div>
 <header class="app-top">
-  <button type="button" class="ibtn" data-menu aria-label="תפריט"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+  <div class="slot"><i class="a-logo" aria-hidden="true" dir="ltr">GETARS${ico('pin')}</i><button type="button" class="ibtn up" data-up aria-label="חזרה">${ico('arrow', 'ico flip')}</button></div>
   <p class="eta">${ico('pin')}זמן הגעה: <b>2 דקות נודר</b></p>
   <div class="dj">
     <button class="ibtn dj-btn" type="button" aria-pressed="false" aria-label="מוזיקה: בלבלי אותו, קובי פרץ" title="מוזיקה (M)" data-track="5ZtjKwDJu2fEINOxtCgeKA"><svg viewBox="0 0 24 24" aria-hidden="true" class="fillico"><path d="M9 3v11.1A3.5 3.5 0 1 0 11 17V7h8v5.1A3.5 3.5 0 1 0 21 15V3H9z"/></svg></button>
@@ -83,7 +83,7 @@ const screen = `
 <section class="view v-splash" data-view="splash">
   <p class="s-logo" dir="ltr">GETARS${ico('pin')}</p>
   <p class="kicker">ערס לפי דרישה</p>
-  <h1>למה להסתבך כשאפשר <mark>לקרוא לאח?</mark></h1>
+  <h1>למה להסתבך כשאפשר <mark>לקרוא לאח יקר?</mark></h1>
   <div class="s-btns">
     <button type="button" class="btn fill" data-go="home">להזמנת ערס${ico('arrow')}</button>
     <button type="button" class="btn line" data-install hidden>התקן את האפליקציה</button>
@@ -92,10 +92,11 @@ const screen = `
 </section>
 
 <section class="sheet" data-view="home">
-  <p class="kicker">${TEAM.length} נהוראים באזור שלך</p>
+  <p class="kicker home-k">${TEAM.length} נהוראים באזור שלך</p>
   <h2>מה הקטלה?</h2>
+  <button type="button" class="now" data-now hidden><img alt="" width="96" height="96"><span><b></b><i></i></span><em>החלף</em>${ico('arrow')}</button>
   <ul class="svc">${SERVICES.map(([name, say], i) => `<li><button type="button" aria-pressed="false" data-svc="${i}">${ico('i' + (i + 1), 'ico big')}<span>${name}</span></button></li>`).join('')}</ul>
-  <p class="say svc-say" aria-live="polite">״מה הקטלה אח שלי?״</p>
+  <p class="say svc-say" aria-live="polite"></p>
 </section>
 
 <section class="sheet" data-view="search">
@@ -129,7 +130,7 @@ const screen = `
   <h2>תבחר חבילה.</h2>
   <div class="packs">${PACKS.map((p, i) => `<button type="button" class="pack" aria-pressed="false" data-pack="${i}"><span class="p-n">${p.name}</span><span class="p-car">${p.car}</span><b class="p-price"><span dir="ltr">${p.price}</span> ₪</b></button>`).join('')}</div>
   <p class="pack-text" aria-live="polite"></p>
-  <button type="button" class="btn fill wide" data-go="confirm">סגור</button>
+  <button type="button" class="btn fill wide" data-go="confirm">שבועיים ניסיון חינם${ico('arrow')}</button>
   <p class="fine">המחיר סופי. עד שהוא מגיע.</p>
 </section>
 
@@ -194,15 +195,33 @@ const screen = `
   </div>
   <div class="s-btns">
     <a class="btn fill" data-share target="_blank" rel="noopener" href="https://wa.me/">שתף בוואטסאפ</a>
-    <button type="button" class="btn line" data-go="invest">סגור</button>
+    <button type="button" class="btn line" data-go="invest">המשך${ico('arrow')}</button>
   </div>
 </section>
 
 <section class="view v-orders" data-view="orders">
-  <header class="chat-h"><button type="button" class="ibtn" data-back aria-label="חזרה">${ico('arrow', 'ico flip')}</button><p><b>ההזמנות שלי</b></p></header>
+  <h2>ההזמנות שלי</h2>
   <ol class="orders"></ol>
-  <p class="empty">עוד לא הזמנת ערס.</p>
+  <div class="empty">${img(TEAM[0].photo, '')}<p>עוד לא הזמנת ערס.</p><button type="button" class="btn fill" data-go="home">הזמנה חדשה</button></div>
   <button type="button" class="btn fill wide" data-go="home">הזמנה חדשה</button>
+</section>
+
+<section class="view v-team" data-view="team">
+  <h2>הערסים</h2>
+  <ul class="team">${TEAM.map((w, i) => `<li><button type="button" data-who="${i}">${img(w.photo, '')}<span><b>${w.n} ${w.nick}</b><i>${w.role}</i></span><em><b dir="ltr">${w.rate.toFixed(1)}</b>★</em>${ico('arrow')}</button></li>`).join('')}</ul>
+</section>
+
+<section class="view v-account" data-view="account">
+  <h2>פרופיל</h2>
+  <div class="me-card"><i aria-hidden="true">${ico('pin')}</i><p><b>אח יקר</b><span class="me-sum"></span></p></div>
+  <div class="rows">
+    <button type="button" data-go="orders"><i class="disc" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg></i><span><b>ההזמנות שלי</b><i>כל הערסים שהזמנת</i></span>${ico('arrow')}</button>
+    <button type="button" data-go="invest"><i class="disc" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9 16V8.5h2.500a2.5 2.5 0 0 1 2.5 2.500v2.500M15.5 8v5.500a2.5 2.5 0 0 1-2.5 2.500h-1.500V11"/></svg></i><span><b>המשקיעים</b><i>10% מהמניות</i></span>${ico('arrow')}</button>
+    <button type="button" data-go="freha"><i class="disc" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4.5 10h15l-1.3 10H5.800zM8.5 10V8a3.5 3.5 0 0 1 7 0v2"/></svg></i><span><b><span dir="ltr">GetFreha</span></b><i>אפליקציית ההמשך</i></span>${ico('arrow')}</button>
+    <button type="button" data-install hidden><i class="disc" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.500M5 20h14"/></svg></i><span><b>התקן את האפליקציה</b><i>שיישב לך במסך הבית</i></span>${ico('arrow')}</button>
+    <p class="ios" hidden>באייפון: שתף, ואז ״הוסף למסך הבית״.</p>
+  </div>
+  <p class="foot">פרודיה לסילבסטר 2027. GetArs הוא לא עסק אמיתי, ואף ערס לא נפגע בהכנת האפליקציה.</p>
 </section>
 
 <section class="view v-invest" data-view="invest">
@@ -216,7 +235,7 @@ const screen = `
     <p class="kicker">הצעה נגדית · 04 המתמקח</p>
     <blockquote class="bubble">״וגם את הפאוץ'.״</blockquote>
   </div>
-  <button type="button" class="btn fill inv-next" data-go="freha" hidden>סגור</button>
+  <button type="button" class="btn fill inv-next" data-go="freha" hidden>המשך${ico('arrow')}</button>
 </section>
 
 <section class="view v-freha" data-view="freha">
@@ -239,12 +258,11 @@ const screen = `
   <div class="ride-row"><button type="button" class="btn line" data-no>בטל</button><button type="button" class="btn fill" data-ok>עזוב, שיבוא</button></div>
 </div>
 
-<nav class="menu" data-menu-box aria-label="תפריט" inert>
-  <button type="button" data-go="orders">ההזמנות שלי</button>
-  <button type="button" data-go="home">הזמנה חדשה</button>
-  <button type="button" data-install hidden>התקן את האפליקציה</button>
-  <p class="ios" hidden>באייפון: שתף, ואז ״הוסף למסך הבית״.</p>
-  <button type="button" data-menu-close>סגור</button>
+<nav class="tabs" aria-label="תפריט ראשי">
+  <button type="button" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h13V9.5M10 20v-6h4v6"/></svg><span>בית</span></button>
+  <button type="button" data-tab="team"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.4-4 3-6 6.5-6s6.1 2 6.5 6M16 4.800a3.5 3.5 0 0 1 0 6.400M18 14.500c2 .8 3.2 2.7 3.5 5.5"/></svg><span>ערסים</span></button>
+  <button type="button" data-tab="orders"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg><span>הזמנות</span></button>
+  <button type="button" data-tab="account"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c.5-5 3.5-7.5 8-7.500s7.5 2.5 8 7.5"/></svg><span>פרופיל</span></button>
 </nav>
 <i class="tap" aria-hidden="true"></i>`;
 

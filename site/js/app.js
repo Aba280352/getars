@@ -24,13 +24,14 @@ const CAMS = {
   mapF: { h: 90, d: 14, yaw: 0, ahead: 0, sx: 0, sy: 0, alpha: 0.25 },
 };
 // לכל צעד: מצלמה, מקום הרכב במסלול (0 עד 1), לילה, GetFreha
-const SCENE = { splash: ['map', 0, 0, 0], home: ['low', 0, 0, 0], search: ['low2', 0, 0, 0], pick: ['map', 0, 0, 0], pack: ['low2', 0, 0, 0], confirm: ['depart', 0.035, 0, 0], ride: ['chase', 0.07, 0, 0], arrive: ['arrive', 1, 0, 0], receipt: ['map', 1, 0, 0], invest: ['mapN', 0.76, 1, 0], freha: ['mapF', 1, 1, 1] };
+const SCENE = { splash: ['map', 0, 0, 0], home: ['low', 0, 0, 0], search: ['low2', 0, 0, 0], pick: ['map', 0, 0, 0], pack: ['low2', 0, 0, 0], confirm: ['depart', 0.035, 0, 0], ride: ['chase', 0.07, 0, 0], arrive: ['arrive', 1, 0, 0], receipt: ['map', 1, 0, 0], invest: ['mapN', 0.76, 1, 0], freha: ['mapF', 1, 1, 1], team: ['map', 0, 0, 0], orders: ['low2', 0, 0, 0], account: ['low', 0, 0, 0] };
 let world = null;
 if (wide.matches) { try { world = createWorld($('#world')); } catch (e) { root.classList.add('no3d'); console.warn('אין WebGL, ממשיכים בלי העולם', e); } } else root.classList.add('no3d');
 function scene(step) { const s = SCENE[step]; if (world && s) world.setTarget({ ...CAMS[s[0]], u: s[1], night: s[2], freha: s[3] }); }
 
 // מצב ההזמנה
-const st = { step: 'splash', ret: 'home', sub: 0, svc: null, ars: 0, cur: null, pack: 1, stars: 0, tip: null, time: '', prog: 0 };
+const st = { step: 'splash', ret: 'home', sub: 0, svc: null, ars: 0, cur: null, pack: 1, stars: 0, tip: null, time: '', prog: 0, live: null, pre: false, viaAcc: false };
+const ROOT = ['home', 'team', 'orders', 'account'];
 let timers = [], busy = false;
 const later = (fn, ms) => { const t = setTimeout(fn, ms); timers.push(t); return t; };
 const clearTimers = () => { timers.forEach(clearTimeout); timers = []; };
@@ -65,19 +66,45 @@ function bind() {
 }
 
 // מעבר בין מסכים
-const views = $$('[data-view]');
+const views = $$('[data-view]'), tabs = $$('[data-tab]');
+// לכל עומק יש רשומה בהיסטוריה של הדפדפן, כדי שכפתור "חזרה" של הטלפון יחזור מסך אחד ולא יסגור את האפליקציה
+const LEVEL = { splash: 0, home: 0, team: 1, orders: 1, account: 1, search: 1, pick: 1, pack: 2, confirm: 3, ride: 1, chat: 2, arrive: 1, receipt: 1, invest: 2, freha: 3 };
+let depth = (history.state && history.state.d) || 0, moving = false; // אחרי רענון הרשומות הישנות עדיין שם
+function syncHistory() {
+  if (moving) return;
+  const want = LEVEL[st.step] + (st.pre ? (st.step === 'pick' ? 1 : st.step === 'home' ? 3 : 0) : 0) - (st.step === 'freha' && st.viaAcc ? 1 : 0);
+  if (want < depth) { moving = true; history.go(want - depth); return; }
+  while (depth < want) history.pushState({ d: ++depth }, '');
+}
+window.addEventListener('popstate', (ev) => {
+  depth = (ev.state && ev.state.d) || 0;
+  if (moving) moving = false; else if (st.pre || (st.step !== 'home' && st.step !== 'splash')) uiBack();
+  syncHistory();
+});
 function go(step, resume = false) {
-  clearTimers(); closeNote(); closeDialog(); closeMenu();
   const prev = st.step;
-  if ((step === 'chat' || step === 'orders') && prev !== step) { st.ret = prev; st.retSub = st.sub; } // צ'אט והזמנות נפתחים מעל המסך, וחוזרים לאותה נקודה
+  // יצאו מהנסיעה ללשונית אחרת: ההזמנה נשמרת, ובבית מופיעה שורה שמחזירה אליה
+  if (['ride', 'chat', 'arrive'].includes(prev) && ROOT.includes(step)) st.live = { step: prev === 'chat' ? 'ride' : prev, sub: prev === 'chat' ? st.retSub : st.sub, progT, ars: st.ars, svc: st.svc, pack: st.pack, time: st.time, stars: st.stars, tip: st.tip, prog: st.prog, chatted: st.chatted };
+  if (prev === 'account') st.viaAcc = true; else if (prev === 'receipt') st.viaAcc = false;
+  clearTimers(); closeNote(); closeDialog();
+  if (step === 'chat' && prev !== step) { st.ret = prev; st.retSub = st.sub; } // צ'אט נפתח מעל המסך, וחוזרים לאותה נקודה
   st.step = step; st.sub = resume ? st.retSub || 0 : 0;
   stage.dataset.step = step;
   views.forEach((v) => { const on = v.dataset.view === step; v.classList.toggle('on', on); v.inert = !on; });
-  if (step !== 'orders' && step !== 'chat') root.dataset.mode = step === 'invest' ? 'night' : step === 'freha' ? 'freha' : 'day'; // צ'אט והזמנות נפתחים מעל המסך ונשארים בצבעים שלו
+  const pre = st.pre && (step === 'home' || step === 'pick'); // הערס נבחר מהרשימה, ועוד חסרה קטלה
+  const tab = pre ? 'team' : ROOT.includes(step) ? step : step === 'invest' || step === 'freha' ? 'account' : 'home';
+  tabs.forEach((b) => { if (b.dataset.tab === tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  stage.classList.toggle('root', step === 'home' && !pre); stage.classList.toggle('live', !!st.live);
+  if (step !== 'chat') root.dataset.mode = step === 'invest' ? 'night' : step === 'freha' ? 'freha' : 'day';
   scene(step);
   bind();
   if (ENTER[step]) ENTER[step](resume);
+  fitMap();
+  syncHistory();
 }
+// מעבר שקורה לבד: רווח שנלחץ באותו רגע לא מדלג על המסך החדש
+let quietTill = 0;
+const auto = (step) => { go(step); quietTill = performance.now() + 900; };
 
 // המפה
 const pins = $$('.mp'), route = $('#route');
@@ -91,6 +118,17 @@ function setCur(i) {
 // במסך בחירת הערס כל העשרה מסתדרים בשורה מעל הכרטיסים, והנבחר יורד מהשורה
 // המפה נחתכת בצדדים לפי גובה המסך, אז השורה מחושבת לפי מה שנראה בפועל
 const mapSvg = $('.map svg');
+// המגירה מכסה חלק מהמפה, אז המפה זזה ומתכווצת כך שכל הסיכות נשארות גלויות מעליה
+function fitMap() {
+  const v = $(`[data-view="${st.step}"]`);
+  if (!v || !v.classList.contains('sheet') || st.step === 'pick') { mapSvg.style.transition = 'none'; mapSvg.style.transform = ''; return; }
+  const W = screen.clientWidth, k = Math.max(W / 360, (screen.clientHeight * 0.66) / 440), w = ars(), flow = !['home', 'search'].includes(st.step);
+  const y0 = flow ? Math.min(w.y, D.me.y) - 28 : 100, y1 = flow ? Math.max(w.y, D.me.y) + 28 : 314;
+  const top = $('.app-top').offsetTop + $('.app-top').offsetHeight, bottom = v.offsetTop - 4;
+  const z = clamp((bottom - top) / ((y1 - y0) * k), 0.4, 1), ty = Math.min(0, bottom - y1 * k * z);
+  mapSvg.style.transition = ''; mapSvg.style.transform = `translateY(${ty.toFixed(1)}px) scale(${z.toFixed(3)})`;
+}
+window.addEventListener('resize', () => { fitMap(); if (st.step === 'pick') lineup(); });
 function lineup() {
   const m = mapSvg.getScreenCTM(), s = screen.getBoundingClientRect(), top = s.top + $('[data-view="pick"]').offsetTop; // offsetTop ולא המיקום בפועל: המגירה עוד מחליקה פנימה
   if (!m || !m.a) return;
@@ -115,7 +153,7 @@ function rideTick(now) {
   if (st.step !== 'ride' && st.step !== 'chat') { raf = 0; return; }
   const dt = Math.min(0.1, Math.max(0, (now - last) / 1000)); last = now;
   if (st.prog < progT) { st.prog = Math.min(progT, st.prog + 0.15 * dt); placeCar(); }
-  if (st.prog >= 0.999 && st.step === 'ride' && !arriving) { arriving = true; later(() => go('arrive'), 800); }
+  if (st.prog >= 0.999 && st.step === 'ride' && st.sub !== 4 && !arriving) { arriving = true; later(() => auto('arrive'), 800); }
   raf = requestAnimationFrame(rideTick);
 }
 const rideFree = () => { closeNote(); st.sub = 3; progT = 0.62; later(() => { progT = 1; }, 9000); rideCue(); };
@@ -133,28 +171,50 @@ function answer() {
   if (!noteOn || st.sub !== 1) return;
   const r = $('[data-reply]', noteOn); $('[data-answer]', noteOn).hidden = true; r.hidden = false; st.sub = 2;
   shout({ say: r.textContent });
-  if (st.step === 'search') later(() => go('pick'), 2800); else later(rideFree, 2800);
+  if (st.step === 'search') later(() => auto('pick'), 2800); else later(rideFree, 2800);
 }
 function closeNote() { $$('.note').forEach((n) => { n.classList.remove('on'); n.inert = true; }); noteOn = null; }
 
 // ביטול: הוא לא מסכים
 const dialog = $('.dialog'), cancelSay = $('.cancel-say'); let cancelIdx = -1;
-function openCancel() { clearTimers(); closeNote(); cancelIdx = -1; cancelSay.textContent = ''; dialog.classList.add('on'); dialog.inert = false; st.sub = 4; cue('ביטול הזמנה', 'רוצה <mark>לבטל?</mark>'); }
+function openCancel() { clearTimers(); arriving = false; closeNote(); cancelIdx = -1; cancelSay.textContent = ''; dialog.classList.add('on'); dialog.inert = false; st.sub = 4; cue('ביטול הזמנה', 'רוצה <mark>לבטל?</mark>'); }
 function closeDialog() { dialog.classList.remove('on'); dialog.inert = true; }
 function cancelNo() { cancelIdx = (cancelIdx + 1) % D.cancel.length; cancelSay.textContent = q(D.cancel[cancelIdx]); shout({ say: cancelSay.textContent }); }
 function cancelOk() { cancelSay.textContent = q(D.cancelOk); shout({ say: cancelSay.textContent }); later(() => { closeDialog(); st.sub = 5; progT = 1; rideCue(); }, 1500); }
 
-// תפריט
-const menu = $('.menu');
-const openMenu = () => { menu.classList.add('on'); menu.inert = false; };
-function closeMenu() { menu.classList.remove('on'); menu.inert = true; }
+// השורה בבית: הזמנה פעילה, ערס שנבחר מהרשימה, או "שוב" על ההזמנה האחרונה
+const now = $('[data-now]');
+function renderNow() {
+  const last = loadOrders().find((o) => D.team[o.a] && D.packs[o.p] && D.services[o.s]);
+  let i = null, title = '', sub = '';
+  if (st.pre) { i = st.ars; title = `${D.team[i].n} ${D.team[i].nick}`; sub = 'תבחר קטלה'; now.dataset.now = 'pre'; }
+  else if (st.live) { i = st.live.ars; const f = D.team[i].f, a = st.live.step === 'arrive'; title = a ? (f ? 'היא כבר למטה.' : 'הוא כבר למטה.') : f ? 'היא בדרך.' : 'הוא בדרך.'; sub = '2 דקות נודר'; now.dataset.now = 'live'; }
+  else if (last) { i = last.a; title = `שוב ${D.team[i].nick}?`; sub = `${D.services[last.s][0]} · ${D.packs[last.p].name}`; now.dataset.now = 'again'; }
+  now.hidden = i == null; if (i == null) return;
+  $('img', now).src = 'img/' + D.team[i].photo; $('b', now).textContent = title; $('i', now).textContent = sub;
+}
+function tapNow() {
+  if (st.pre) return go('pick');
+  if (st.live) return resumeLive();
+  const o = loadOrders().find((x) => D.team[x.a] && D.packs[x.p] && D.services[x.s]); if (!o) return null;
+  st.ars = o.a; st.svc = o.s; st.pack = o.p; return go('confirm');
+}
+function resumeLive() {
+  const L = st.live; st.live = null; Object.assign(st, L); // step נקבע שוב ב-go
+  st.step = 'home';
+  if (L.step === 'ride') { st.retSub = L.sub === 5 ? 5 : 3; progT = L.sub === 5 ? 1 : Math.max(0.62, L.progT); resetMap(); buildRoute(); placeCar(); } else { st.retSub = 0; progT = 1; buildRoute(); }
+  go(L.step, true);
+}
+const newOrder = () => { st.pre = false; go('home'); };
+const afterSvc = () => (st.pre ? go('pack') : go('search'));
 
 // כרטיסי הערסים
 const cardsEl = $('.cards'), cards = $$('.card'); let scT = 0;
 function toCard(i, smooth = true) {
   i = clamp(i, 0, N - 1);
   const c = cardsEl.getBoundingClientRect(), r = cards[i].getBoundingClientRect();
-  cardsEl.scrollBy({ left: r.left + r.width / 2 - (c.left + c.width / 2), behavior: smooth && !reduced.matches ? 'smooth' : 'instant' });
+  // scrollTo ולא scrollBy: בתזוזה של פחות מפיקסל scrollBy נצמד לכרטיס השכן
+  cardsEl.scrollTo({ left: cardsEl.scrollLeft + r.left + r.width / 2 - (c.left + c.width / 2), behavior: smooth && !reduced.matches ? 'smooth' : 'instant' });
   if (i !== st.cur) setCur(i);
 }
 cardsEl.addEventListener('scroll', () => {
@@ -169,8 +229,8 @@ cardsEl.addEventListener('scroll', () => {
 
 function pickSvc(i) {
   st.svc = i; $$('[data-svc]').forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
-  const say = q(D.services[i][1]); $('.svc-say').textContent = say; shout({ say }); bind();
-  clearTimers(); later(() => go('search'), 1500);
+  const say = q(D.services[i][1]); $('.svc-say').textContent = say; shout({ say }); bind(); fitMap();
+  clearTimers(); later(() => { afterSvc(); quietTill = performance.now() + 900; }, 1500);
 }
 function pickPack(i) {
   st.pack = i; $$('[data-pack]').forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
@@ -180,7 +240,7 @@ function pickPack(i) {
 
 // "תנדור": גוררים מימין לשמאל, או לוחצים
 const nador = $('.nador'); let nx = null, nw = 1, nmoved = 0, ndone = false, ndrag = false;
-function nadorDone() { if (ndone) return; ndone = true; nador.style.setProperty('--x', 1); saveOrder(); setTimeout(() => { if (st.step === 'confirm') go('ride'); }, 700); }
+function nadorDone() { if (ndone) return; ndone = true; st.live = null; st.chatted = false; chatN = 0; msgs.textContent = ''; nador.style.setProperty('--x', 1); saveOrder(); setTimeout(() => { if (st.step === 'confirm') go('ride'); }, 700); }
 nador.addEventListener('pointerdown', (ev) => { if (ndone) return; nx = ev.clientX; nmoved = 0; ndrag = false; nw = nador.offsetWidth * 0.8; nador.classList.add('drag'); try { nador.setPointerCapture(ev.pointerId); } catch (e) { /* אין לכידה */ } });
 nador.addEventListener('pointermove', (ev) => { if (nx === null || ndone) return; nmoved = clamp((nx - ev.clientX) / nw, 0, 1); if (nmoved > 0.04) ndrag = true; nador.style.setProperty('--x', nmoved.toFixed(3)); });
 const nadorEnd = () => { if (nx === null) return; nx = null; nador.classList.remove('drag'); if (ndone) return; if (nmoved > 0.55) nadorDone(); else nador.style.setProperty('--x', 0); };
@@ -199,6 +259,7 @@ function renderOrders() {
   loadOrders().forEach((o) => {
     const w = D.team[o.a], p = D.packs[o.p], s = D.services[o.s]; if (!w || !p || !s) return;
     const d = new Date(o.t), li = document.createElement('li');
+    const pic = document.createElement('img'); pic.src = 'img/' + w.photo; pic.alt = ''; li.append(pic);
     const add = (tag, text) => { const e = document.createElement(tag); e.textContent = text; li.append(e); };
     add('b', `${w.n} ${w.nick}`); add('i', `${p.price} ₪`);
     add('span', `${s[0]} · ${p.name} · ${d.toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric' })} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`);
@@ -252,18 +313,23 @@ function offer() {
   cue('הצעה נגדית · 04 המתמקח', q('וגם את הפאוץ\'.')); shout({ ars: 3, pic: 'img/pouch.webp', say: '' });
 }
 
+// הצד של המקרן במסכי התפריט: ברשימה הערסים מתחלפים לאט, ובשאר מופיע האחרון שהוזמן
+function parade(i) { shout({ ars: i, pic: null, say: q(D.team[i].say) }); if (wide.matches) later(() => parade((i + 1) % N), 4200); }
+function lastShout() { const o = loadOrders().find((x) => D.team[x.a]); shout(o ? { ars: o.a, pic: null, say: q(D.team[o.a].say) } : { ars: null, pic: null, say: '' }); }
+
 // מה קורה כשנכנסים לכל מסך
 const ENTER = {
-  splash() { clock('21:30'); cue('ערס לפי דרישה', 'למה להסתבך כשאפשר <mark>לקרוא לאח?</mark>'); shout({ say: '', ars: null, pic: null }); },
+  splash() { clock('21:30'); cue('ערס לפי דרישה', 'למה להסתבך כשאפשר <mark>לקרוא לאח יקר?</mark>'); shout({ say: '', ars: null, pic: null }); },
   home() {
-    st.svc = null; st.stars = 0; st.tip = null; st.prog = 0; st.chatted = false; chatN = 0; msgs.textContent = '';
-    $$('[data-svc]').forEach((b) => b.setAttribute('aria-pressed', 'false')); $('.svc-say').textContent = q('מה הקטלה אח שלי?');
+    st.svc = null; st.stars = 0; st.tip = null; st.prog = 0; renderNow();
+    $$('[data-svc]').forEach((b) => b.setAttribute('aria-pressed', 'false')); $('.svc-say').textContent = '';
     resetMap(); setCur(null); clock('21:30');
-    cue(`${N} נהוראים באזור שלך`, 'מה הקטלה?'); shout({ say: q('מה הקטלה אח שלי?'), ars: null, pic: null });
+    const k = st.pre ? `${ars().n} ${ars().nick} מחכה לך` : `${N} נהוראים באזור שלך`; $('.home-k').textContent = k;
+    cue(k, 'מה הקטלה?'); shout({ say: q('מה הקטלה אח שלי?'), ars: st.pre ? st.ars : null, pic: null });
   },
   search() { cue('הזמנה חדשה', 'מחפש נהוראי פנוי'); later(() => showNote('cut'), 1600); },
-  pick() { route.setAttribute('d', 'M0 0'); lineup(); requestAnimationFrame(() => { toCard(st.ars, false); setCur(st.ars); }); },
-  pack() { resetMap(); setCur(st.ars); pickPack(st.pack); shout({ ars: st.ars, pic: null, say: q(ars().say) }); },
+  pick() { route.setAttribute('d', 'M0 0'); clearTimeout(scT); setCur(st.ars); toCard(st.ars, false); },
+  pack() { st.pre = false; resetMap(); setCur(st.ars); pickPack(st.pack); shout({ ars: st.ars, pic: null, say: q(ars().say) }); },
   confirm() { ndone = false; nador.style.setProperty('--x', 0); resetMap(); setCur(st.ars); cue('ההזמנה שלך', 'סגרנו?'); shout({ ars: st.ars, pic: null }); },
   ride(resume) {
     setCur(st.ars); arriving = false;
@@ -277,12 +343,19 @@ const ENTER = {
     cue('הגעת ליעד', ars().f ? 'היא כבר למטה.' : 'הוא כבר למטה.'); shout({ ars: st.ars, pic: null, say: q('רד רד אני על אדום לבן.') });
   },
   receipt() {
+    st.live = null;
     const w = ars(), base = location.protocol === 'https:' ? location.origin + location.pathname : LIVE;
     const text = `הזמנתי ערס ב-GetArs.\nקטלה: ${D.services[st.svc][0]}\nערס: ${w.n} ${w.nick}\nחבילה: ${D.packs[st.pack].name}\nזמן הגעה: 2 דקות נודר\n${base}`;
     $('[data-share]').href = 'https://wa.me/?text=' + encodeURIComponent(text);
     cue('קבלה', `<span dir="ltr">${(price() + (st.tip || 0)).toFixed(2)} ₪</span>`, 'המחיר סופי. עד שהוא מגיע.'); shout({ ars: st.ars, pic: null, say: '' });
   },
-  orders() { renderOrders(); cue('', 'ההזמנות שלי'); },
+  orders() { renderOrders(); cue('', 'ההזמנות שלי'); lastShout(); },
+  team() { st.pre = false; $('.team').scrollTop = 0; cue(`${N} נהוראים באזור שלך`, 'הערסים'); parade(0); },
+  account() {
+    const L = loadOrders().filter((o) => D.packs[o.p]), sum = L.reduce((a, o) => a + +D.packs[o.p].price, 0);
+    $('.me-sum').textContent = L.length === 1 ? `הזמנה אחת · ${sum.toFixed(2)} ₪` : `${L.length} הזמנות · ${sum.toFixed(2)} ₪`;
+    cue('', 'פרופיל'); lastShout();
+  },
   invest() {
     $('.money span').textContent = '2,000,000'; $('[data-bargain]').hidden = false; $('.v-invest .lead').hidden = false;
     $('.inv-say').hidden = true; $('.offer').hidden = true; $('.inv-next').hidden = true;
@@ -296,12 +369,16 @@ screen.addEventListener('click', (ev) => {
   const t = ev.target.closest('button,a,.card'); if (!t || t.closest('.dj')) return;
   if (ev.detail > 0 && t.blur) t.blur(); // אחרי לחיצת עכבר הפוקוס יורד, כדי שרווח ימשיך להתקדם
   const d = t.dataset;
-  if ('go' in d) return go(d.go);
+  if ('tab' in d) return d.tab === 'home' ? newOrder() : go(d.tab);
+  if ('up' in d) return uiBack();
+  if ('now' in d) return tapNow();
+  if ('who' in d) { st.ars = +d.who; st.svc = null; st.pre = true; return go('pick'); }
+  if ('go' in d) return d.go === 'home' ? newOrder() : go(d.go);
   if ('svc' in d) return pickSvc(+d.svc);
   if ('answer' in d) return answer();
   if (t.classList.contains('card')) return toCard(+d.i);
   if ('move' in d) return toCard((st.cur || 0) + +d.move);
-  if ('order' in d) { st.ars = st.cur == null ? 0 : st.cur; return go('pack'); }
+  if ('order' in d) { st.ars = st.cur == null ? 0 : st.cur; return st.svc == null ? go('home') : go('pack'); }
   if ('pack' in d) return pickPack(+d.pack);
   if ('chat' in d) return go('chat');
   if ('back' in d) return go(st.ret, true);
@@ -312,8 +389,6 @@ screen.addEventListener('click', (ev) => {
   if ('star' in d) return rate(+d.star);
   if ('tip' in d) return tip(+d.tip);
   if ('bargain' in d) return bargain();
-  if ('menu' in d) return menu.classList.contains('on') ? closeMenu() : openMenu();
-  if ('menuClose' in d) return closeMenu();
   if ('install' in d) return install();
 });
 
@@ -328,11 +403,10 @@ function tap(el) {
 }
 const inView = (sel) => $(`[data-view="${st.step}"] ${sel}`);
 function primary() {
-  if (busy) return;
-  if (menu.classList.contains('on')) return closeMenu();
+  if (busy || performance.now() < quietTill) return;
   switch (st.step) {
     case 'splash': return tap(inView('[data-go="home"]'));
-    case 'home': return st.svc == null ? tap($('[data-svc="0"]')) : go('search');
+    case 'home': return st.svc != null ? afterSvc() : st.live && !st.pre ? tap(now) : tap($('[data-svc="0"]'));
     case 'search': if (st.sub === 0) { clearTimers(); return showNote('cut'); } return st.sub === 1 ? tap($('[data-answer]', noteOn)) : go('pick');
     case 'pick': return tap($('[data-order]'));
     case 'pack': return tap(inView('[data-go="confirm"]'));
@@ -347,14 +421,28 @@ function primary() {
     case 'chat': return chatN < D.chat.quick.length ? tap($(`[data-q="${chatN++}"]`)) : tap(inView('[data-back]'));
     case 'arrive': return !st.stars ? tap($('[data-star="3"]')) : st.tip == null ? tap($('[data-tip="3"]')) : tap(inView('[data-go="receipt"]'));
     case 'receipt': return tap(inView('[data-go="invest"]'));
-    case 'orders': return tap(inView('[data-back]'));
+    case 'orders': return tap(inView($('.orders').children.length ? '> .btn' : '.empty .btn'));
+    case 'team': return tap($('[data-who="0"]'));
+    case 'account': return tap($('[data-tab="home"]'));
     case 'invest': return st.sub === 0 ? tap($('[data-bargain]')) : st.sub === 1 ? offer() : tap($('.inv-next'));
     case 'freha': return tap(inView('[data-go="home"]'));
     default: return null;
   }
 }
-const PREV = { home: 'splash', search: 'home', pick: 'home', pack: 'pick', confirm: 'pack', ride: 'confirm', arrive: 'ride', receipt: 'arrive', invest: 'receipt', freha: 'invest' };
-function back() { if (st.step === 'chat' || st.step === 'orders') return go(st.ret, true); if (PREV[st.step]) go(PREV[st.step]); }
+const PREV = { home: 'splash', search: 'home', pick: 'home', pack: 'pick', confirm: 'pack', ride: 'confirm', arrive: 'ride', receipt: 'arrive', invest: 'receipt', freha: 'invest', team: 'home', orders: 'home', account: 'home' };
+function back() { if (st.pre || ['chat', 'invest', 'freha'].includes(st.step)) return uiBack(); if (PREV[st.step]) go(PREV[st.step]); }
+// החץ שעל המסך וכפתור "חזרה" של הטלפון: מסך אחד אחורה, ומהנסיעה ומהקבלה הביתה
+function uiBack() {
+  const s = st.step;
+  if (dialog.classList.contains('on')) return cancelOk();
+  if (s === 'chat') return go(st.ret, true);
+  if (s === 'invest') return go(st.viaAcc ? 'account' : 'receipt');
+  if (s === 'freha') return go(st.viaAcc ? 'account' : 'invest');
+  if (s === 'home' && st.pre) return go('pick');
+  if (s === 'pick') return st.pre ? go('team') : newOrder();
+  if (s === 'pack' || s === 'confirm') return go(PREV[s]);
+  return newOrder();
+}
 
 // מוזיקה: הנגן הרשמי של ספוטיפיי נטען רק בלחיצה. הוא מציץ מתחת לכפתור עד שהשיר מתחיל, ואז נעלם והשיר ממשיך
 let djToggle = null;
@@ -392,7 +480,7 @@ window.addEventListener('keydown', (ev) => {
   if (ev.code === 'KeyM') { djToggle(); return; }
   if ((tag === 'a' || tag === 'button') && (k === ' ' || k === 'Enter')) return;
   if (st.step === 'pick' && (k === 'ArrowLeft' || k === 'ArrowRight')) { ev.preventDefault(); toCard((st.cur || 0) + (k === 'ArrowLeft' ? 1 : -1)); return; }
-  if (k === 'Escape') { closeMenu(); return; }
+  if (k === 'Escape') { newOrder(); return; } // יציאת חירום למציג: ישר הביתה
   const fwd = ['ArrowDown', 'PageDown', 'ArrowLeft', 'Enter'].includes(k) || (k === ' ' && !ev.shiftKey);
   const bk = ['ArrowUp', 'PageUp', 'ArrowRight'].includes(k) || (k === ' ' && ev.shiftKey);
   if (fwd) { ev.preventDefault(); primary(); } else if (bk) { ev.preventDefault(); back(); }
@@ -410,7 +498,8 @@ showInstall(!standalone);
 if (!isIOS) $('.ios').textContent = 'בתפריט של הדפדפן: ״התקן אפליקציה״.';
 function install() {
   if (deferred) { deferred.prompt(); deferred.userChoice.finally(() => { deferred = null; }); return; }
-  $('.ios').hidden = false; openMenu();
+  if (st.step !== 'account') go('account');
+  $('.ios').hidden = false;
 }
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => { /* בלי מצב לא מקוון */ });
 
