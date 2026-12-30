@@ -33,13 +33,19 @@
 <canvas id="world" aria-hidden="true"></canvas>
 <div id="loader" role="status" aria-live="polite">
   <svg class="l-pin" aria-hidden="true"><use href="#pin"/></svg>
-  <p>מאתר ערס באזור שלך</p>
+  <p>מאתר נהוראי באזור שלך</p>
   <div class="l-bar"><i></i></div>
 </div>
 <header class="top">
   <a class="logo" href="#top" aria-label="GetArs, לראש הדף"><span dir="ltr">GETARS</span><svg class="ico" aria-hidden="true"><use href="#pin"/></svg></a>
-  <p class="eta"><svg class="ico" aria-hidden="true"><use href="#pin"/></svg>זמן הגעה: <b id="eta">2 דקות, נודר</b></p>
-  <p class="tag">פרודיה · סילבסטר 2027</p>
+  <p class="eta"><svg class="ico" aria-hidden="true"><use href="#pin"/></svg>זמן הגעה: <b id="eta">2 דקות נודר</b></p>
+  <div class="top-end">
+    <p class="tag">פרודיה · סילבסטר 2027</p>
+    <div class="dj">
+      <button class="dj-btn" type="button" aria-pressed="false" aria-label="מוזיקה: בלבלי אותו, קובי פרץ" title="מוזיקה (M)" data-track="5ZtjKwDJu2fEINOxtCgeKA"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9 3v11.1A3.5 3.5 0 1 0 11 17V7h8v5.1A3.5 3.5 0 1 0 21 15V3H9z"/></svg></button>
+      <div class="dj-dock" inert><div></div></div>
+    </div>
+  </div>
 </header>
 <div class="route" aria-hidden="true"><i></i><svg class="ico" aria-hidden="true"><use href="#pin"/></svg></div>
 <main id="main">
@@ -53,82 +59,82 @@
     <h1>למה להסתבך כשאפשר <mark>לקרוא לאח?</mark></h1>
   </div>
   <div class="hero-cta">
-    <a class="btn fill" href="#packages">להזמנת ערס<svg class="ico" aria-hidden="true"><use href="#arrow"/></svg></a>
-    <p class="hint">גוללים למטה, או לוחצים על רווח</p>
+    <a class="btn fill" href="#demo">להזמנת ערס<svg class="ico" aria-hidden="true"><use href="#arrow"/></svg></a>
+    <p class="hint">לוחצים על הכול. רווח ממשיך הלאה.</p>
   </div>
 </section>
-<section class="beat story" data-cam="story" data-t="0" data-mode="day">
+<section class="beat story" id="story" data-cam="story" data-t="0" data-mode="day" data-act="swap">
 
-  <figure class="rv" style="--i:0"><img src="img/story1.webp" alt="מארחת בכניסה למסעדה מלאה מסמנת שאין מקום" width="1264" height="1440" loading="lazy" decoding="async"></figure>
+  <figure class="rv" style="--i:0"><img src="img/story1.webp" alt="מארחת בכניסה למסעדה מלאה מסמנת שאין מקום" width="1264" height="1440" loading="lazy" decoding="async"><img src="img/story2.webp" alt="שולחן ענק ושמח במסעדה, ובמרכזו ערס עם פאוץ'" width="1264" height="1440" class="after" loading="lazy" decoding="async"></figure>
   <div class="story-copy">
-    <p class="kicker rv" style="--i:1">מי זה הערס</p>
+    <p class="kicker rv" style="--i:1">31.12 · מסעדה מלאה</p>
     <p class="time rv" style="--i:2" dir="ltr" data-layout-ok="מספר ענק בגובה שורה הדוק, נבדק בצילום">21:30</p>
-    <h2 class="rv" style="--i:3">31.12. מסעדה מלאה.</h2>
-    <p class="lead rv" style="--i:4">במקום להזמין נהג או שליח, מזמינים ערס שיטפל במקומך בסיטואציות לא נעימות.</p>
+    <h2 class="rv" style="--i:3"><span class="t-a">אין מקום.</span><span class="t-b">יש מקום.</span></h2>
+    <p class="t-a rv" style="--i:4"><button type="button" class="btn fill" data-do>תביא ערס<svg class="ico" aria-hidden="true"><use href="#arrow"/></svg></button></p>
+    <p class="say t-b">״סידרתי לך אח שלי היקר.״</p>
   </div>
 </section>
-<section class="beat story flip" data-cam="story2" data-t="0" data-mode="day">
+<section class="beat pick" id="demo" data-cam="map" data-t="0" data-mode="day" data-act="summon">
 
-  <figure class="rv" style="--i:0"><img src="img/story2.webp" alt="שולחן ענק ושמח במסעדה, ובמרכזו ערס עם פאוץ'" width="1264" height="1440" loading="lazy" decoding="async"></figure>
-  <div class="story-copy">
-    <p class="kicker rv" style="--i:1">שתי דקות אחרי</p>
-    <p class="time rv" style="--i:2" dir="ltr" data-layout-ok="מספר ענק בגובה שורה הדוק, נבדק בצילום">21:32</p>
-    <h2 class="rv" style="--i:3">יש שולחן.</h2>
-    <p class="say rv" style="--i:4">״סידרתי לך שולחן אח שלי. אל תשאל איך.״</p>
+  <div class="pickbox">
+    <header class="sec-head"><div><p class="kicker rv">הזמנה חדשה</p><h2 class="crew-h rv" style="--i:1">10 נהוראים באזור שלך.</h2></div></header>
+    <div class="crew-wrap rv" style="--i:2">
+      <ul class="crew"><li style="--k:0"><button type="button" aria-pressed="false" data-name="01 עידו הקטן" data-nick="עידו הקטן" data-role="סכסוכי שכנים"><img src="img/w01.webp" alt="עידו, עידו הקטן" width="1000" height="1250" decoding="async"><b aria-hidden="true">01</b></button></li><li style="--k:1"><button type="button" aria-pressed="false" data-name="02 המקושר" data-nick="המקושר" data-role="כניסה למועדונים"><img src="img/w02.webp" alt="אורי, המקושר" width="1000" height="1250" decoding="async"><b aria-hidden="true">02</b></button></li><li style="--k:2"><button type="button" aria-pressed="false" data-name="03 החיישן" data-nick="החיישן" data-role="הכוונה בחניה"><img src="img/w06.webp" alt="מקס, החיישן" width="1000" height="1250" decoding="async"><b aria-hidden="true">03</b></button></li><li style="--k:3"><button type="button" aria-pressed="false" data-name="04 המתמקח" data-nick="המתמקח" data-role="משא ומתן"><img src="img/w04.webp" alt="אלון, המתמקח" width="1000" height="1250" decoding="async"><b aria-hidden="true">04</b></button></li><li style="--k:4"><button type="button" aria-pressed="false" data-name="05 המנתקת" data-nick="המנתקת" data-role="ביטול מנויים"><img src="img/w05.webp" alt="נועה, המנתקת" width="1000" height="1250" decoding="async"><b aria-hidden="true">05</b></button></li><li style="--k:5"><button type="button" aria-pressed="false" data-name="06 המנהלת" data-nick="המנהלת" data-role="שירות לקוחות"><img src="img/w03.webp" alt="תום, המנהלת" width="1000" height="1250" decoding="async"><b aria-hidden="true">06</b></button></li><li style="--k:6"><button type="button" aria-pressed="false" data-name="07 רואת החשבון" data-nick="רואת החשבון" data-role="חלוקת חשבון במסעדות"><img src="img/w07.webp" alt="ספיר, רואת החשבון" width="1000" height="1250" decoding="async"><b aria-hidden="true">07</b></button></li><li style="--k:7"><button type="button" aria-pressed="false" data-name="08 החוקרת" data-nick="החוקרת" data-role="זיהוי אנשים בסטורי"><img src="img/w08.webp" alt="קורל, החוקרת" width="1000" height="1250" decoding="async"><b aria-hidden="true">08</b></button></li><li style="--k:8"><button type="button" aria-pressed="false" data-name="09 הדי־ג'יי" data-nick="הדי־ג'יי" data-role="מוזיקה לאירועים"><img src="img/w09.webp" alt="איתי, הדי־ג'יי" width="1000" height="1250" decoding="async"><b aria-hidden="true">09</b></button></li><li style="--k:9"><button type="button" aria-pressed="false" data-name="10 זאת שכבר למטה" data-nick="זאת שכבר למטה" data-role="הגעה מיידית"><img src="img/w10.webp" alt="גלי, זאת שכבר למטה" width="1000" height="1250" decoding="async"><b aria-hidden="true">10</b></button></li></ul>
+    </div>
+    <p class="crew-out" aria-live="polite"><b class="crew-name"></b><span class="crew-role say">״תבחר אחד. כולם אחים.״</span></p>
+    <div class="crew-go t-a"><h2 class="ask rv" style="--i:1">איך מזמינים ערס?</h2><p class="rv" style="--i:2"><button type="button" class="btn fill summon" data-do>ככה</button></p></div>
   </div>
 </section>
-<section class="beat services" data-cam="low" data-t="0" data-mode="day">
+<section class="beat services" data-cam="low" data-t="0" data-mode="day" data-act="svc">
 
   <div class="sheetbox">
     <header class="sec-head">
-      <div><p class="kicker rv">מה הוא עושה</p><h2 class="rv" style="--i:1">תשעה שירותים. אח אחד.</h2></div>
+      <div><p class="kicker rv">מה הבלגן?</p><h2 class="rv" style="--i:1">תשעה שירותים. אח אחד.</h2></div>
       <span class="big-num rv" style="--i:2" aria-hidden="true">9</span>
     </header>
-    <ul class="svc"><li class="rv" style="--i:2"><svg class="ico big" aria-hidden="true"><use href="#i1"/></svg><span>השגת שולחן במסעדה מלאה</span></li><li class="rv" style="--i:3"><svg class="ico big" aria-hidden="true"><use href="#i2"/></svg><span>כניסה למועדונים בלי לעמוד בתור</span></li><li class="rv" style="--i:4"><svg class="ico big" aria-hidden="true"><use href="#i3"/></svg><span>התמקחות על מחירים</span></li><li class="rv" style="--i:5"><svg class="ico big" aria-hidden="true"><use href="#i4"/></svg><span>טיפול בסכסוכי שכנים</span></li><li class="rv" style="--i:6"><svg class="ico big" aria-hidden="true"><use href="#i5"/></svg><span>ביטול מנויים מול שירות לקוחות</span></li><li class="rv" style="--i:7"><svg class="ico big" aria-hidden="true"><use href="#i6"/></svg><span>הכוונה בחניה</span></li><li class="rv" style="--i:8"><svg class="ico big" aria-hidden="true"><use href="#i7"/></svg><span>ויכוחים על חלוקת חשבון במסעדה</span></li><li class="rv" style="--i:9"><svg class="ico big" aria-hidden="true"><use href="#i8"/></svg><span>זיהוי אנשים חשודים בסטורי באינסטגרם</span></li><li class="rv" style="--i:10"><svg class="ico big" aria-hidden="true"><use href="#i9"/></svg><span>מוזיקה לאירועים</span></li></ul>
+    <ul class="svc"><li class="rv" style="--i:2"><button type="button" aria-pressed="false" data-name="שולחן" data-say="סגור. יש שולחן."><span>שולחן</span><svg class="ico big" aria-hidden="true"><use href="#i1"/></svg></button></li><li class="rv" style="--i:3"><button type="button" aria-pressed="false" data-name="סלקציה" data-say="נכנסים. בלי תור."><span>סלקציה</span><svg class="ico big" aria-hidden="true"><use href="#i2"/></svg></button></li><li class="rv" style="--i:4"><button type="button" aria-pressed="false" data-name="מחיר" data-say="מחיר אח. נודר."><span>מחיר</span><svg class="ico big" aria-hidden="true"><use href="#i3"/></svg></button></li><li class="rv" style="--i:5"><button type="button" aria-pressed="false" data-name="שכנים" data-say="אני יורד אליו."><span>שכנים</span><svg class="ico big" aria-hidden="true"><use href="#i4"/></svg></button></li><li class="rv" style="--i:6"><button type="button" aria-pressed="false" data-name="מנוי" data-say="מנתקים. באמא."><span>מנוי</span><svg class="ico big" aria-hidden="true"><use href="#i5"/></svg></button></li><li class="rv" style="--i:7"><button type="button" aria-pressed="false" data-name="חניה" data-say="סע סע סע. עוד."><span>חניה</span><svg class="ico big" aria-hidden="true"><use href="#i6"/></svg></button></li><li class="rv" style="--i:8"><button type="button" aria-pressed="false" data-name="חשבון" data-say="מי אכל משלם."><span>חשבון</span><svg class="ico big" aria-hidden="true"><use href="#i7"/></svg></button></li><li class="rv" style="--i:9"><button type="button" aria-pressed="false" data-name="סטורי" data-say="מי זאת? בודק."><span>סטורי</span><svg class="ico big" aria-hidden="true"><use href="#i8"/></svg></button></li><li class="rv" style="--i:10"><button type="button" aria-pressed="false" data-name="רמקול" data-say="איפה הכפיים?!"><span>רמקול</span><svg class="ico big" aria-hidden="true"><use href="#i9"/></svg></button></li></ul>
+    <p class="say svc-say rv" style="--i:11" aria-live="polite">״מה הבלגן אח שלי?״</p>
   </div>
 </section>
-<section class="beat packs" id="packages" data-cam="low2" data-t="0" data-mode="day">
+<section class="beat packs" id="packages" data-cam="low2" data-t="0" data-mode="day" data-act="pack">
 
-  <header class="sec-head"><div><p class="kicker rv">חבילות ומחירים</p><h2 class="rv" style="--i:1">בוחרים חבילה. הוא כבר יוצא.</h2></div></header>
+  <header class="sec-head"><div><p class="kicker rv">חבילות ומחירים</p><h2 class="rv" style="--i:1">תבחר חבילה.</h2></div></header>
   <div class="pack-row">
-    <article class="pack rv" style="--i:2">
+    <div class="rv" style="--i:2"><article class="pack" role="button" tabindex="0" aria-pressed="false" data-name="Basic" data-car="ברגל, בכפכפים" data-text="מגיע בכפכפים עם פאוץ'. מכיר את החוק לפי מה שחבר סיפר לו.">
       <h3>Basic</h3>
       <p class="price" data-layout-ok="מספר ענק בגובה שורה הדוק, נבדק בצילום"><span dir="ltr">29.90</span><small>₪</small></p>
-      <p>מגיע בכפכפים עם פאוץ'. מכיר את החוק לפי מה שחבר סיפר לו.</p>
-      
-    </article>
-    <article class="pack main rv" style="--i:3">
+    </article></div>
+    <div class="rv" style="--i:3"><article class="pack" role="button" tabindex="0" aria-pressed="false" data-name="Premium" data-car="סיאט איביזה" data-text="מגיע בסיאט איביזה עם שני בני דודים, שאחד מהם עובד בעירייה.">
       <h3>Premium</h3>
       <p class="price" data-layout-ok="מספר ענק בגובה שורה הדוק, נבדק בצילום"><span dir="ltr">69.90</span><small>₪</small></p>
-      <p>מגיע בסיאט איביזה עם שני בני דודים, שאחד מהם עובד בעירייה.</p>
-      <a class="btn fill" href="#go">סגור, שיבוא<svg class="ico" aria-hidden="true"><use href="#arrow"/></svg></a>
-    </article>
-    <article class="pack rv" style="--i:4">
+    </article></div>
+    <div class="rv" style="--i:4"><article class="pack" role="button" tabindex="0" aria-pressed="false" data-name="VIP" data-car="סיאט איביזה" data-text="מכיר אישית את הבעלים, גם אם המקום נפתח הבוקר.">
       <h3>VIP</h3>
       <p class="price" data-layout-ok="מספר ענק בגובה שורה הדוק, נבדק בצילום"><span dir="ltr">149.90</span><small>₪</small></p>
-      <p>מכיר אישית את הבעלים, גם אם המקום נפתח הבוקר.</p>
-      
-    </article>
+    </article></div>
   </div>
-  <p class="fine rv" style="--i:5">המחיר סופי. עד שהוא מגיע.</p>
+  <p class="pack-text rv" style="--i:5" aria-live="polite"></p>
+  <p class="fine rv" style="--i:6">המחיר סופי. עד שהוא מגיע.</p>
 </section>
-<section class="beat sheet-beat" id="go" data-cam="depart" data-t="0.035" data-mode="day">
+<section class="beat sheet-beat" id="go" data-cam="depart" data-t="0.035" data-mode="day" data-act="nador">
 
   <div class="sheet ink">
-    <div>
-      <p class="kicker rv">ההזמנה התקבלה</p>
-      <h2 class="giant rv" style="--i:1" data-layout-ok="מספר ענק בגובה שורה הדוק, נבדק בצילום">הוא בדרך.</h2>
+    <div class="go-main">
+      <p class="kicker rv"><span class="t-a">ההזמנה שלך</span><span class="t-b">ההזמנה התקבלה</span></p>
+      <h2 class="giant rv" style="--i:1" data-layout-ok="מספר ענק בגובה שורה הדוק, נבדק בצילום"><span class="t-a">סגרנו?</span><span class="t-b">הוא בדרך.</span></h2>
+      <button type="button" class="nador t-a rv" style="--i:2"><span class="n-label">תנדור</span><i class="n-thumb" aria-hidden="true"><svg class="ico" aria-hidden="true"><use href="#arrow"/></svg></i></button>
+      <p class="say t-b">״בקבא נודר עבריינים דוקר.״</p>
     </div>
     <dl class="receipt rv" style="--i:2">
-      <div><dt>חבילה</dt><dd>Premium</dd></div>
-      <div><dt>רכב</dt><dd>סיאט איביזה</dd></div>
-      <div><dt>נוסעים</dt><dd>שני בני דודים</dd></div>
-      <div><dt>זמן הגעה</dt><dd>עוד 2 דקות</dd></div>
+      <div><dt>בלגן</dt><dd data-bind="svc">שולחן</dd></div>
+      <div><dt>חבילה</dt><dd data-bind="pack">Premium</dd></div>
+      <div><dt>ערס</dt><dd data-bind="ars">מי שפנוי</dd></div>
+      <div><dt>רכב</dt><dd data-bind="car">סיאט איביזה</dd></div>
       <div><dt>אחריות</dt><dd>באמא שלו</dd></div>
     </dl>
   </div>
 </section>
-<section class="beat worker" id="team" data-cam="chaseA" data-t="0.070" data-mode="day" data-pin="1">
+<section class="beat worker" id="team" data-cam="chaseA" data-t="0.070" data-mode="day" data-pin="1" data-act="reveal">
 
   <div class="panel">
     <figure class="mug rv"><img src="img/w01.webp" alt="עידו בתפקיד עידו הקטן" width="1000" height="1250" loading="lazy" decoding="async"></figure>
@@ -138,13 +144,13 @@
       <h2 class="rv" style="--i:2">עידו הקטן</h2>
       <p class="role rv" style="--i:3">סכסוכי שכנים · בתפקיד: עידו</p>
       <p class="rate rv" style="--i:3"><b dir="ltr">4.8</b><span class="stars" style="--r:4.8" role="img" aria-label="דירוג 4.8 מתוך 5"><i></i></span></p>
-      <p class="say rv" style="--i:4">״אח יקר, אני מדבר איתך יפה. זה היפה.״</p>
-      <p class="line rv" style="--i:4">גובה 1.70 ונוכחות של 2.15.</p>
-      <blockquote class="rv" style="--i:5"><small>ביקורת לקוח</small>״הזמנתי אותו לדבר עם השכן. עכשיו אני עובר דירה.״</blockquote>
+      <div class="talk rv" style="--i:4"><p class="t-a"><button type="button" class="btn fill" data-do>תרים אליו<svg class="ico" aria-hidden="true"><use href="#arrow"/></svg></button></p><p class="say t-b">״אח יקר, אני מדבר איתך יפה. זה היפה.״</p></div>
+      <p class="line t-b">גובה 1.70 ונוכחות של 2.15.</p>
+      <blockquote class="t-b"><small>ביקורת לקוח</small>״הזמנתי אותו לדבר עם השכן. עכשיו אני עובר דירה.״</blockquote>
     </div>
   </div>
 </section>
-<section class="beat worker" data-cam="chaseB" data-t="0.117" data-mode="day" data-pin="1">
+<section class="beat worker" data-cam="chaseB" data-t="0.117" data-mode="day" data-pin="1" data-act="reveal">
 
   <div class="panel">
     <figure class="mug rv"><img src="img/w02.webp" alt="אורי בתפקיד המקושר" width="1000" height="1250" loading="lazy" decoding="async"></figure>
@@ -154,13 +160,13 @@
       <h2 class="rv" style="--i:2">המקושר</h2>
       <p class="role rv" style="--i:3">כניסה למועדונים · בתפקיד: אורי</p>
       <p class="rate rv" style="--i:3"><b dir="ltr">4.2</b><span class="stars" style="--r:4.2" role="img" aria-label="דירוג 4.2 מתוך 5"><i></i></span></p>
-      <p class="say rv" style="--i:4">״תגיד שאתה איתי. שואלים מי זה אני? תגיד אח שלו.״</p>
+      <div class="talk rv" style="--i:4"><p class="t-a"><button type="button" class="btn fill" data-do>תרים אליו<svg class="ico" aria-hidden="true"><use href="#arrow"/></svg></button></p><p class="say t-b">״תגיד שאתה איתי. שואלים מי זה אני? תגיד אח שלו.״</p></div>
       
       
     </div>
   </div>
 </section>
-<section class="beat worker" data-cam="chaseA" data-t="0.164" data-mode="day" data-pin="1">
+<section class="beat worker" data-cam="chaseA" data-t="0.164" data-mode="day" data-pin="1" data-act="reveal">
 
   <div class="panel">
     <figure class="mug rv"><img src="img/w06.webp" alt="מקס בתפקיד החיישן" width="1000" height="1250" loading="lazy" decoding="async"></figure>
@@ -170,13 +176,13 @@
       <h2 class="rv" style="--i:2">החיישן</h2>
       <p class="role rv" style="--i:3">הכוונה בחניה · בתפקיד: מקס</p>
       <p class="rate rv" style="--i:3"><b dir="ltr">2.1</b><span class="stars" style="--r:2.1" role="img" aria-label="דירוג 2.1 מתוך 5"><i></i></span></p>
-      <p class="say rv" style="--i:4">״בוא בוא בוא, יש לך ים. הופה.״</p>
+      <div class="talk rv" style="--i:4"><p class="t-a"><button type="button" class="btn fill" data-do>תרים אליו<svg class="ico" aria-hidden="true"><use href="#arrow"/></svg></button></p><p class="say t-b">״בוא בוא בוא, יש לך ים. הופה.״</p></div>
       
-      <blockquote class="rv" style="--i:5"><small>ביקורת לקוח</small>״שאלתי כמה נשאר לי מאחורה. הוא אמר: רק הפנס השמאלי.״</blockquote>
+      <blockquote class="t-b"><small>ביקורת לקוח</small>״שאלתי כמה נשאר לי מאחורה. הוא אמר: רק הפנס השמאלי.״</blockquote>
     </div>
   </div>
 </section>
-<section class="beat worker" data-cam="chaseB" data-t="0.211" data-mode="day" data-pin="1">
+<section class="beat worker" data-cam="chaseB" data-t="0.211" data-mode="day" data-pin="1" data-act="reveal">
 
   <div class="panel">
     <figure class="mug rv"><img src="img/w04.webp" alt="אלון בתפקיד המתמקח" width="1000" height="1250" loading="lazy" decoding="async"></figure>
@@ -186,13 +192,13 @@
       <h2 class="rv" style="--i:2">המתמקח</h2>
       <p class="role rv" style="--i:3">משא ומתן · בתפקיד: אלון</p>
       <p class="rate rv" style="--i:3"><b dir="ltr">4.9</b><span class="stars" style="--r:4.9" role="img" aria-label="דירוג 4.9 מתוך 5"><i></i></span></p>
-      <p class="say rv" style="--i:4">״כמה? לא, כמה לאח שלך?״</p>
+      <div class="talk rv" style="--i:4"><p class="t-a"><button type="button" class="btn fill" data-do>תרים אליו<svg class="ico" aria-hidden="true"><use href="#arrow"/></svg></button></p><p class="say t-b">״כמה? לא, כמה לאח שלך?״</p></div>
       
-      <blockquote class="rv" style="--i:5"><small>ביקורת לקוח</small>״הוא הוריד את המחיר בחצי. אני הייתי המוכר.״</blockquote>
+      <blockquote class="t-b"><small>ביקורת לקוח</small>״הוא הוריד את המחיר בחצי. אני הייתי המוכר.״</blockquote>
     </div>
   </div>
 </section>
-<section class="beat worker" data-cam="chaseA" data-t="0.258" data-mode="day" data-pin="1">
+<section class="beat worker" data-cam="chaseA" data-t="0.258" data-mode="day" data-pin="1" data-act="reveal">
 
   <div class="panel">
     <figure class="mug rv"><img src="img/w05.webp" alt="נועה בתפקיד המנתקת" width="1000" height="1250" loading="lazy" decoding="async"></figure>
@@ -202,13 +208,13 @@
       <h2 class="rv" style="--i:2">המנתקת</h2>
       <p class="role rv" style="--i:3">ביטול מנויים · בתפקיד: נועה</p>
       <p class="rate rv" style="--i:3"><b dir="ltr">3.6</b><span class="stars" style="--r:3.6" role="img" aria-label="דירוג 3.6 מתוך 5"><i></i></span></p>
-      <p class="say rv" style="--i:4">״חיים שלי, אני לא מנתקת עד שאתה מנתק אותי.״</p>
+      <div class="talk rv" style="--i:4"><p class="t-a"><button type="button" class="btn fill" data-do>תרים אליה<svg class="ico" aria-hidden="true"><use href="#arrow"/></svg></button></p><p class="say t-b">״חיים שלי, אני לא מנתקת עד שאתה מנתק אותי.״</p></div>
       
-      <blockquote class="rv" style="--i:5"><small>ביקורת לקוח</small>״ביקשתי שתנתק אותי מהכבלים. היא סגרה לי טריפל. אין לי טלוויזיה.״</blockquote>
+      <blockquote class="t-b"><small>ביקורת לקוח</small>״ביקשתי שתנתק אותי מהכבלים. היא סגרה לי טריפל. אין לי טלוויזיה.״</blockquote>
     </div>
   </div>
 </section>
-<section class="beat worker" data-cam="chaseB" data-t="0.305" data-mode="day" data-pin="1">
+<section class="beat worker" data-cam="chaseB" data-t="0.305" data-mode="day" data-pin="1" data-act="reveal">
 
   <div class="panel">
     <figure class="mug rv"><img src="img/w03.webp" alt="תום בתפקיד המנהלת" width="1000" height="1250" loading="lazy" decoding="async"></figure>
@@ -218,13 +224,13 @@
       <h2 class="rv" style="--i:2">המנהלת</h2>
       <p class="role rv" style="--i:3">שירות לקוחות · בתפקיד: תום</p>
       <p class="rate rv" style="--i:3"><b dir="ltr">5.0</b><span class="stars" style="--r:5" role="img" aria-label="דירוג 5.0 מתוך 5"><i></i></span></p>
-      <p class="say rv" style="--i:4">״נשמה, תעבירי אותי למנהל. ותגידי לו שישב.״</p>
-      <p class="line rv" style="--i:4">אחרי רבע שעה של שיחה, המנהל ביקש לדבר עם מישהו מעליה.</p>
+      <div class="talk rv" style="--i:4"><p class="t-a"><button type="button" class="btn fill" data-do>תרים אליה<svg class="ico" aria-hidden="true"><use href="#arrow"/></svg></button></p><p class="say t-b">״נשמה, תעבירי אותי למנהל. ותגידי לו שישב.״</p></div>
+      <p class="line t-b">אחרי רבע שעה של שיחה, המנהל ביקש לדבר עם מישהו מעליה.</p>
       
     </div>
   </div>
 </section>
-<section class="beat worker" data-cam="chaseA" data-t="0.352" data-mode="day" data-pin="1">
+<section class="beat worker" data-cam="chaseA" data-t="0.352" data-mode="day" data-pin="1" data-act="reveal">
 
   <div class="panel">
     <figure class="mug rv"><img src="img/w07.webp" alt="ספיר בתפקיד רואת החשבון" width="1000" height="1250" loading="lazy" decoding="async"></figure>
@@ -234,13 +240,13 @@
       <h2 class="rv" style="--i:2">רואת החשבון</h2>
       <p class="role rv" style="--i:3">חלוקת חשבון במסעדות · בתפקיד: ספיר</p>
       <p class="rate rv" style="--i:3"><b dir="ltr">4.7</b><span class="stars" style="--r:4.7" role="img" aria-label="דירוג 4.7 מתוך 5"><i></i></span></p>
-      <p class="say rv" style="--i:4">״מי נגע בצ'יפס? באמא שלי, אני רק שואלת.״</p>
-      <p class="line rv" style="--i:4">מחזיקה בהוכחות מצולמות למי שאכל מהצ'יפס.</p>
+      <div class="talk rv" style="--i:4"><p class="t-a"><button type="button" class="btn fill" data-do>תרים אליה<svg class="ico" aria-hidden="true"><use href="#arrow"/></svg></button></p><p class="say t-b">״מי נגע בצ'יפס? באמא שלי, אני רק שואלת.״</p></div>
+      <p class="line t-b">מחזיקה בהוכחות מצולמות למי שאכל מהצ'יפס.</p>
       
     </div>
   </div>
 </section>
-<section class="beat worker" data-cam="chaseB" data-t="0.399" data-mode="day" data-pin="1">
+<section class="beat worker" data-cam="chaseB" data-t="0.399" data-mode="day" data-pin="1" data-act="reveal">
 
   <div class="panel">
     <figure class="mug rv"><img src="img/w08.webp" alt="קורל בתפקיד החוקרת" width="1000" height="1250" loading="lazy" decoding="async"></figure>
@@ -250,13 +256,13 @@
       <h2 class="rv" style="--i:2">החוקרת</h2>
       <p class="role rv" style="--i:3">זיהוי אנשים בסטורי · בתפקיד: קורל</p>
       <p class="rate rv" style="--i:3"><b dir="ltr">5.0</b><span class="stars" style="--r:5" role="img" aria-label="דירוג 5.0 מתוך 5"><i></i></span></p>
-      <p class="say rv" style="--i:4">״נודרת לך, את המרפק הזה אני מכירה.״</p>
-      <p class="line rv" style="--i:4">מסוגלת לזהות אקס של חברה מתמונה של מרפק בלבד.</p>
+      <div class="talk rv" style="--i:4"><p class="t-a"><button type="button" class="btn fill" data-do>תרים אליה<svg class="ico" aria-hidden="true"><use href="#arrow"/></svg></button></p><p class="say t-b">״נודרת לך, את המרפק הזה אני מכירה.״</p></div>
+      <p class="line t-b">מסוגלת לזהות אקס של חברה מתמונה של מרפק בלבד.</p>
       
     </div>
   </div>
 </section>
-<section class="beat worker" data-cam="chaseA" data-t="0.446" data-mode="day" data-pin="1">
+<section class="beat worker" data-cam="chaseA" data-t="0.446" data-mode="day" data-pin="1" data-act="reveal">
 
   <div class="panel">
     <figure class="mug rv"><img src="img/w09.webp" alt="איתי בתפקיד הדי־ג'יי" width="1000" height="1250" loading="lazy" decoding="async"></figure>
@@ -266,13 +272,13 @@
       <h2 class="rv" style="--i:2">הדי־ג'יי</h2>
       <p class="role rv" style="--i:3">מוזיקה לאירועים · בתפקיד: איתי</p>
       <p class="rate rv" style="--i:3"><b dir="ltr">3.9</b><span class="stars" style="--r:3.9" role="img" aria-label="דירוג 3.9 מתוך 5"><i></i></span></p>
-      <p class="say rv" style="--i:4">״שכן, אתה איתנו? תדפוק עוד פעם!״</p>
-      <p class="line rv" style="--i:4">כשהשכנים דופקים בקיר, הוא מתלהב שהם בקצב.</p>
+      <div class="talk rv" style="--i:4"><p class="t-a"><button type="button" class="btn fill" data-do>תרים אליו<svg class="ico" aria-hidden="true"><use href="#arrow"/></svg></button></p><p class="say t-b">״שכן, אתה איתנו? תדפוק עוד פעם!״</p></div>
+      <p class="line t-b">כשהשכנים דופקים בקיר, הוא מתלהב שהם בקצב.</p>
       
     </div>
   </div>
 </section>
-<section class="beat worker" data-cam="chaseB" data-t="0.493" data-mode="day" data-pin="1">
+<section class="beat worker" data-cam="chaseB" data-t="0.493" data-mode="day" data-pin="1" data-act="reveal">
 
   <div class="panel">
     <figure class="mug rv"><img src="img/w10.webp" alt="גלי בתפקיד זאת שכבר למטה" width="1000" height="1250" loading="lazy" decoding="async"></figure>
@@ -282,49 +288,50 @@
       <h2 class="rv" style="--i:2">זאת שכבר למטה</h2>
       <p class="role rv" style="--i:3">הגעה מיידית · בתפקיד: גלי</p>
       <p class="rate rv" style="--i:3"><b dir="ltr">1.0</b><span class="stars" style="--r:1" role="img" aria-label="דירוג 1.0 מתוך 5"><i></i></span></p>
-      <p class="say rv" style="--i:4">״אחי אני למטה. איפה אתה? איזה בניין?״</p>
-      <p class="line rv" style="--i:4">אומרת לך לרדת כי היא כבר הגיעה, אבל מתברר שהיא בכלל למטה בבניין שלה.</p>
+      <div class="talk rv" style="--i:4"><p class="t-a"><button type="button" class="btn fill" data-do>תרים אליה<svg class="ico" aria-hidden="true"><use href="#arrow"/></svg></button></p><p class="say t-b">״אחי אני למטה. איפה אתה? איזה בניין?״</p></div>
+      <p class="line t-b">אומרת לך לרדת כי היא כבר הגיעה, אבל מתברר שהיא בכלל למטה בבניין שלה.</p>
       
     </div>
   </div>
 </section>
-<section class="beat joke" id="delays" data-cam="side" data-t="0.585" data-mode="day" data-pin="1">
+<section class="beat joke" id="delays" data-cam="side" data-t="0.585" data-mode="day" data-pin="1" data-act="reveal">
 
   <div class="note rv">
     <p class="note-top"><svg class="ico" aria-hidden="true"><use href="#pin"/></svg><b>GETARS</b><span>עיכובים בדרך · 1 מתוך 3</span></p>
-    <img src="img/joke1.webp" alt="שלושה ערסים בשורה במספרה, באמצע תספורת" width="1200" height="1367" loading="lazy" decoding="async"><h2>ביום שישי בצהריים אין ערסים זמינים באזור שלך, <mark>כי כולם בתספורת.</mark></h2><p class="say">״אחי שתי דקות, רק סוגר דירוג.״</p>
+    <img src="img/joke1.webp" alt="שלושה ערסים בשורה במספרה, באמצע תספורת" width="1200" height="1367" loading="lazy" decoding="async"><h2>כולם <mark>בתספורת.</mark></h2><p class="sub">שישי בצהריים. אין ערסים באזור.</p><p class="t-a"><button type="button" class="btn fill" data-do>באמא אחי?</button></p><p class="say t-b">״נשבע ביקר שלי. שתי דקות סוגר דירוג.״</p>
   </div>
 </section>
-<section class="beat joke" data-cam="side" data-t="0.615" data-mode="day" data-pin="1">
+<section class="beat joke" data-cam="side" data-t="0.615" data-mode="day" data-pin="1" data-act="reveal">
 
   <div class="note rv">
     <p class="note-top"><svg class="ico" aria-hidden="true"><use href="#pin"/></svg><b>GETARS</b><span>עיכובים בדרך · 2 מתוך 3</span></p>
-    <img src="img/joke2.webp" alt="שני ערסים מתחבקים ברחוב, והלקוח מחכה מאחור" width="1200" height="1367" loading="lazy" decoding="async"><h2>אם מזמינים שני ערסים יחד, הם מגלים שהם מכירים ומדברים <mark>45 דקות על המשפחה.</mark></h2><p class="say">״לא נכון, אתה הבן דוד של מוטי?!״</p>
+    <img src="img/joke2.webp" alt="שני ערסים מתחבקים ברחוב, והלקוח מחכה מאחור" width="1200" height="1367" loading="lazy" decoding="async"><h2>הזמנת שניים? <mark>הם מכירים.</mark></h2><p class="sub">45 דקות על המשפחה.</p><p class="t-a"><button type="button" class="btn fill" data-do>נו ומה איתי?</button></p><p class="say t-b">״שנייה אח שלי. אתה הבן דוד של מוטי?!״</p>
   </div>
 </section>
-<section class="beat joke" data-cam="side" data-t="0.645" data-mode="day" data-pin="1">
+<section class="beat joke" data-cam="side" data-t="0.645" data-mode="day" data-pin="1" data-act="cancel">
 
   <div class="note rv">
     <p class="note-top"><svg class="ico" aria-hidden="true"><use href="#pin"/></svg><b>GETARS</b><span>עיכובים בדרך · 3 מתוך 3</span></p>
-    <h2>אפשר לבטל הזמנה, אבל צריך <mark>להגיד לערס בעצמך</mark> שאתה מבטל.</h2><p class="say">״מה זה מבטל? פגעתי בך?״</p><p class="note-btns"><span class="btn line" aria-hidden="true">אני אגיד לו</span><span class="btn fill" aria-hidden="true">עזוב, שיבוא</span></p>
+    <h2>רוצה <mark>לבטל?</mark></h2><p class="say cancel-say t-b" aria-live="polite" data-lines="מה זה מבטל? פגעתי בך?|תנדור שאתה מבטל.|אין ביטולים. אני למטה." data-ok="ידעתי. אח שלי היקר."></p><p class="note-btns"><button type="button" class="btn line" data-no>בטל</button><button type="button" class="btn fill" data-ok>עזוב, שיבוא</button></p>
   </div>
 </section>
-<section class="beat invest" id="invest" data-cam="mapN" data-t="0.76" data-mode="night">
+<section class="beat invest" id="invest" data-cam="mapN" data-t="0.76" data-mode="night" data-act="money">
 
   <p class="kicker rv">עצירה אצל המשקיעים</p>
   <h2 class="money rv" style="--i:1" data-layout-ok="מספר ענק בגובה שורה הדוק, נבדק בצילום"><span dir="ltr">2,000,000</span><small>₪</small></h2>
-  <p class="lead rv" style="--i:2">שני מיליון שקל תמורת 10% מהמניות.</p>
+  <p class="lead t-a rv" style="--i:2">תמורת 10% מהמניות.</p>
+  <p class="t-a rv" style="--i:3"><button type="button" class="btn fill" data-do>תביא את המתמקח<svg class="ico" aria-hidden="true"><use href="#arrow"/></svg></button></p>
+  <p class="say t-b">״אלפיים. מזומן. ואני בא לקחת.״</p>
 </section>
 <section class="beat offer" data-cam="mapN2" data-t="0.8" data-mode="night">
 
   <figure class="pouch rv"><img src="img/pouch.webp" alt="פאוץ' שחור עם שרשרת זהב, משקפי שמש ותליון בצורת סיכת מיקום" width="1264" height="1440" loading="lazy" decoding="async"></figure>
   <div class="bubble-wrap">
     <p class="kicker rv">הצעה נגדית · 04 המתמקח</p>
-    <blockquote class="bubble rv" style="--i:1">״שני מיליון? אח יקר, אלפיים מזומן עכשיו ביד, ואני גם בא לקחת.״</blockquote>
-    <p class="lead rv" style="--i:2">הוא מבקש גם את הפאוץ'.</p>
+    <blockquote class="bubble rv" style="--i:1">״וגם את הפאוץ'.״</blockquote>
   </div>
 </section>
-<section class="beat sheet-beat" id="arrive" data-cam="arrive" data-t="1" data-mode="night" data-pin="2">
+<section class="beat sheet-beat" id="arrive" data-cam="arrive" data-t="1" data-mode="night" data-pin="2" data-act="rate">
 
   <div class="sheet ground">
     <div>
@@ -332,7 +339,11 @@
       <h2 class="giant sm rv" style="--i:1" data-layout-ok="מספר ענק בגובה שורה הדוק, נבדק בצילום">הוא כבר למטה.</h2>
       <p class="say rv" style="--i:2">״רד רד, אני על אדום לבן.״</p>
     </div>
-    <div class="rv" style="--i:2"><a class="btn fill dark" href="#packages">להזמנת ערס<svg class="ico" aria-hidden="true"><use href="#arrow"/></svg></a></div>
+    <div class="rate-me rv" style="--i:3">
+      <p class="kicker">דרג את הערס</p>
+      <p class="rate-in"><button type="button" aria-label="1 מתוך 5">★</button><button type="button" aria-label="2 מתוך 5">★</button><button type="button" aria-label="3 מתוך 5">★</button><button type="button" aria-label="4 מתוך 5">★</button><button type="button" aria-label="5 מתוך 5">★</button></p>
+      <p class="say rate-say t-b" aria-live="polite" data-five="ידעתי. אח שלי היקר.">״חמש. תיקנתי לך אח שלי היקר.״</p>
+    </div>
   </div>
 </section>
 <section class="beat freha" id="next" data-cam="mapF" data-t="1" data-mode="freha">
