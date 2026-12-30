@@ -33,7 +33,7 @@ const TEAM = [
   { n: '07', nick: 'רואת החשבון', role: 'חלוקת חשבון במסעדות', rate: 4.7, line: 'מחזיקה בהוכחות מצולמות למי שאכל מהצ\'יפס.', say: 'מי נגע בצ\'יפס? באמא שלי, אני רק שואלת.', who: 'ספיר', photo: 'w07.webp' },
   { n: '08', nick: 'החוקרת', role: 'זיהוי אנשים בסטורי', rate: 5.0, line: 'מסוגלת לזהות אקס של חברה מתמונה של מרפק בלבד.', say: 'נודרת לך, את המרפק הזה אני מכירה.', who: 'קורל', photo: 'w08.webp' },
   { n: '09', nick: 'הדי־ג\'יי', role: 'מוזיקה לאירועים', rate: 3.9, line: 'כשהשכנים דופקים בקיר, הוא מתלהב שהם בקצב.', say: 'שכן, אתה איתנו? תדפוק עוד פעם!', who: 'איתי', photo: 'w09.webp' },
-  { n: '10', nick: 'זה שכבר למטה', role: 'הגעה מיידית', rate: 1.0, line: 'אומר לך לרדת כי הוא כבר הגיע, אבל מתברר שהוא בכלל למטה בבניין שלו.', say: 'אחי אני למטה. איפה אתה? איזה בניין?', photo: 'joke3.webp', stock: true },
+  { n: '10', nick: 'זאת שכבר למטה', role: 'הגעה מיידית', rate: 1.0, line: 'אומרת לך לרדת כי היא כבר הגיעה, אבל מתברר שהיא בכלל למטה בבניין שלה.', say: 'אחי אני למטה. איפה אתה? איזה בניין?', who: 'גלי', photo: 'w10.webp' },
 ];
 
 const beat = (cls, attrs, inner, id = '') => `<section class="beat ${cls}"${id ? ` id="${id}"` : ''} ${Object.entries(attrs).map(([k, v]) => `data-${k}="${v}"`).join(' ')}>\n${inner}\n</section>`;
@@ -109,12 +109,12 @@ const go = beat('sheet-beat', { cam: 'depart', t: 0.035, mode: 'day' }, `
 
 const team = TEAM.map((w, i) => beat('worker', { cam: i % 2 ? 'chaseB' : 'chaseA', t: (0.07 + i * 0.047).toFixed(3), mode: 'day', pin: 1 }, `
   <div class="panel">
-    <figure class="mug rv">${img(w.photo, w.stock ? 'ערס מדבר בטלפון מתוך רכב צהוב' : `${w.who} בתפקיד ${w.nick}`)}</figure>
+    <figure class="mug rv">${img(w.photo, `${w.who} בתפקיד ${w.nick}`)}</figure>
     <div class="who">
       <p class="kicker rv" style="--i:1">מי מגיע אליך · ${w.n} מתוך 10</p>
       <p class="num rv" style="--i:1" aria-hidden="true">${w.n}</p>
       <h2 class="rv" style="--i:2">${w.nick}</h2>
-      <p class="role rv" style="--i:3">${w.role}${w.who ? ` · בתפקיד: ${w.who}` : ''}</p>
+      <p class="role rv" style="--i:3">${w.role} · בתפקיד: ${w.who}</p>
       <p class="rate rv" style="--i:3"><b dir="ltr">${w.rate.toFixed(1)}</b><span class="stars" style="--r:${w.rate}" role="img" aria-label="דירוג ${w.rate.toFixed(1)} מתוך 5"><i></i></span></p>
       ${w.say ? `<p class="say rv" style="--i:4">״${w.say}״</p>` : ''}
       ${w.line ? `<p class="line rv" style="--i:4">${w.line}</p>` : ''}
