@@ -24,13 +24,13 @@ const CAMS = {
   mapF: { h: 90, d: 14, yaw: 0, ahead: 0, sx: 0, sy: 0, alpha: 0.25 },
 };
 // לכל צעד: מצלמה, מקום הרכב במסלול (0 עד 1), לילה, GetFreha
-const SCENE = { splash: ['map', 0, 0, 0], home: ['low', 0, 0, 0], search: ['low2', 0, 0, 0], pick: ['map', 0, 0, 0], pack: ['low2', 0, 0, 0], confirm: ['depart', 0.035, 0, 0], ride: ['chase', 0.07, 0, 0], arrive: ['arrive', 1, 0, 0], receipt: ['map', 1, 0, 0], invest: ['mapN', 0.76, 1, 0], freha: ['mapF', 1, 1, 1], team: ['map', 0, 0, 0], orders: ['low2', 0, 0, 0], account: ['low', 0, 0, 0] };
+const SCENE = { splash: ['map', 0, 0, 0], home: ['low', 0, 0, 0], ask: ['low2', 0, 0, 0], search: ['low2', 0, 0, 0], pick: ['map', 0, 0, 0], pack: ['low2', 0, 0, 0], confirm: ['depart', 0.035, 0, 0], ride: ['chase', 0.07, 0, 0], arrive: ['arrive', 1, 0, 0], receipt: ['map', 1, 0, 0], invest: ['mapN', 0.76, 1, 0], freha: ['mapF', 1, 1, 1], team: ['map', 0, 0, 0], orders: ['low2', 0, 0, 0], account: ['low', 0, 0, 0] };
 let world = null;
 if (wide.matches) { try { world = createWorld($('#world')); } catch (e) { root.classList.add('no3d'); console.warn('אין WebGL, ממשיכים בלי העולם', e); } } else root.classList.add('no3d');
 function scene(step) { const s = SCENE[step]; if (world && s) world.setTarget({ ...CAMS[s[0]], u: s[1], night: s[2], freha: s[3] }); }
 
 // מצב ההזמנה
-const st = { step: 'splash', ret: 'home', sub: 0, svc: null, ars: 0, cur: null, pack: 1, stars: 0, tip: null, time: '', prog: 0, live: null, pre: false, viaAcc: false };
+const st = { step: 'splash', ret: 'home', sub: 0, svc: null, ans: [], ars: 0, cur: null, pack: 1, stars: 0, tip: null, time: '', prog: 0, live: null, pre: false, viaAcc: false };
 const ROOT = ['home', 'team', 'orders', 'account'];
 let timers = [], busy = false;
 const later = (fn, ms) => { const t = setTimeout(fn, ms); timers.push(t); return t; };
@@ -53,26 +53,29 @@ function shout(o) {
 }
 const clock = (t) => { $('#clock').textContent = t; };
 
+// "שולחן · זוג": הקטלה והתשובה לשאלה עליה
+const svcText = (s, a) => { const v = D.services[s]; return v ? v[0] + (a && v[4][a[0]] ? ' · ' + v[4][a[0]] : '') : ''; };
 // שדות שמתמלאים מההזמנה
 function bind() {
   const w = ars(), p = D.packs[st.pack], tip = st.tip || 0;
   const v = {
-    svc: st.svc == null ? '' : D.services[st.svc][0], ars: `${w.n} ${w.nick}`, pack: `${p.name} · ${p.price} ₪`, car: p.car,
+    svc: svcText(st.svc, st.ans), mood: D.mood[1][st.ans[1]] || '', ars: `${w.n} ${w.nick}`, pack: `${p.name} · ${p.price} ₪`, car: p.car,
     onway: w.f ? 'היא בדרך.' : 'הוא בדרך.', down: w.f ? 'היא כבר למטה.' : 'הוא כבר למטה.', time: st.time,
     tip: tip ? `${tip} ₪` : 'בלי', total: `${(price() + tip).toFixed(2)} ₪`,
   };
   $$('[data-bind]').forEach((e) => { e.textContent = v[e.dataset.bind]; });
+  $('[data-mood]').hidden = !v.mood;
   $$('[data-bind-src]').forEach((e) => { e.src = 'img/' + w.photo; });
 }
 
 // מעבר בין מסכים
 const views = $$('[data-view]'), tabs = $$('[data-tab]');
 // לכל עומק יש רשומה בהיסטוריה של הדפדפן, כדי שכפתור "חזרה" של הטלפון יחזור מסך אחד ולא יסגור את האפליקציה
-const LEVEL = { splash: 0, home: 0, team: 1, orders: 1, account: 1, search: 1, pick: 1, pack: 2, confirm: 3, ride: 1, chat: 2, arrive: 1, receipt: 1, invest: 2, freha: 3 };
+const LEVEL = { splash: 0, home: 0, team: 1, orders: 1, account: 1, ask: 1, search: 1, pick: 1, pack: 2, confirm: 3, ride: 1, chat: 2, arrive: 1, receipt: 1, invest: 2, freha: 3 };
 let depth = (history.state && history.state.d) || 0, moving = false; // אחרי רענון הרשומות הישנות עדיין שם
 function syncHistory() {
   if (moving) return;
-  const want = LEVEL[st.step] + (st.pre ? (st.step === 'pick' ? 1 : st.step === 'home' ? 3 : 0) : 0) - (st.step === 'freha' && st.viaAcc ? 1 : 0);
+  const want = LEVEL[st.step] + (st.pre ? ({ pick: 1, home: 3, ask: 3 }[st.step] || 0) : 0) - (st.step === 'freha' && st.viaAcc ? 1 : 0);
   if (want < depth) { moving = true; history.go(want - depth); return; }
   while (depth < want) history.pushState({ d: ++depth }, '');
 }
@@ -84,14 +87,14 @@ window.addEventListener('popstate', (ev) => {
 function go(step, resume = false) {
   const prev = st.step;
   // יצאו מהנסיעה ללשונית אחרת: ההזמנה נשמרת, ובבית מופיעה שורה שמחזירה אליה
-  if (['ride', 'chat', 'arrive'].includes(prev) && ROOT.includes(step)) st.live = { step: prev === 'chat' ? 'ride' : prev, sub: prev === 'chat' ? st.retSub : st.sub, progT, ars: st.ars, svc: st.svc, pack: st.pack, time: st.time, stars: st.stars, tip: st.tip, prog: st.prog, chatted: st.chatted };
+  if (['ride', 'chat', 'arrive'].includes(prev) && ROOT.includes(step)) st.live = { step: prev === 'chat' ? 'ride' : prev, sub: prev === 'chat' ? st.retSub : st.sub, progT, ars: st.ars, svc: st.svc, ans: st.ans, pack: st.pack, time: st.time, stars: st.stars, tip: st.tip, prog: st.prog, chatted: st.chatted };
   if (prev === 'account') st.viaAcc = true; else if (prev === 'receipt') st.viaAcc = false;
   clearTimers(); closeNote(); closeDialog();
   if (step === 'chat' && prev !== step) { st.ret = prev; st.retSub = st.sub; } // צ'אט נפתח מעל המסך, וחוזרים לאותה נקודה
   st.step = step; st.sub = resume ? st.retSub || 0 : 0;
   stage.dataset.step = step;
   views.forEach((v) => { const on = v.dataset.view === step; v.classList.toggle('on', on); v.inert = !on; });
-  const pre = st.pre && (step === 'home' || step === 'pick'); // הערס נבחר מהרשימה, ועוד חסרה קטלה
+  const pre = st.pre && ['home', 'pick', 'ask'].includes(step); // הערס נבחר מהרשימה, ועוד חסרה קטלה
   const tab = pre ? 'team' : ROOT.includes(step) ? step : step === 'invest' || step === 'freha' ? 'account' : 'home';
   tabs.forEach((b) => { if (b.dataset.tab === tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   stage.classList.toggle('root', step === 'home' && !pre); stage.classList.toggle('live', !!st.live);
@@ -122,7 +125,7 @@ const mapSvg = $('.map svg');
 function fitMap() {
   const v = $(`[data-view="${st.step}"]`);
   if (!v || !v.classList.contains('sheet') || st.step === 'pick') { mapSvg.style.transition = 'none'; mapSvg.style.transform = ''; return; }
-  const W = screen.clientWidth, k = Math.max(W / 360, (screen.clientHeight * 0.66) / 440), w = ars(), flow = !['home', 'search'].includes(st.step);
+  const W = screen.clientWidth, k = Math.max(W / 360, (screen.clientHeight * 0.66) / 440), w = ars(), flow = !['home', 'ask', 'search'].includes(st.step);
   const y0 = flow ? Math.min(w.y, D.me.y) - 28 : 100, y1 = flow ? Math.max(w.y, D.me.y) + 28 : 314;
   const top = $('.app-top').offsetTop + $('.app-top').offsetHeight, bottom = v.offsetTop - 4;
   const z = clamp((bottom - top) / ((y1 - y0) * k), 0.4, 1), ty = Math.min(0, bottom - y1 * k * z);
@@ -166,6 +169,8 @@ function showNote(id) {
   $('[data-answer]', n).hidden = false; $('[data-reply]', n).hidden = true;
   n.classList.add('on'); n.inert = false;
   cue('עיכובים בדרך', $('h3', n).innerHTML, $('.sub', n).textContent);
+  // לא לחצו? 10 שניות אחרי תחילת החיפוש נמצא ערס לבד: 1.6 עד ההתראה, 5.6 לקרוא אותה, 2.8 לתשובה
+  if (id === 'cut') later(() => { if (st.sub !== 1) return; answer(); quietTill = performance.now() + 900; }, 5600);
 }
 function answer() {
   if (!noteOn || st.sub !== 1) return;
@@ -197,7 +202,7 @@ function tapNow() {
   if (st.pre) return go('pick');
   if (st.live) return resumeLive();
   const o = loadOrders().find((x) => D.team[x.a] && D.packs[x.p] && D.services[x.s]); if (!o) return null;
-  st.ars = o.a; st.svc = o.s; st.pack = o.p; return go('confirm');
+  st.ars = o.a; st.svc = o.s; st.ans = o.q || []; st.pack = o.p; return go('confirm');
 }
 function resumeLive() {
   const L = st.live; st.live = null; Object.assign(st, L); // step נקבע שוב ב-go
@@ -228,9 +233,25 @@ cardsEl.addEventListener('scroll', () => {
 }, { passive: true });
 
 function pickSvc(i) {
-  st.svc = i; $$('[data-svc]').forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
-  const say = q(D.services[i][1]); $('.svc-say').textContent = say; shout({ say }); bind(); fitMap();
-  clearTimers(); later(() => { afterSvc(); quietTill = performance.now() + 900; }, 1500);
+  st.svc = i; st.ans = []; $$('[data-svc]').forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
+  clearTimers(); later(() => { go('ask'); quietTill = performance.now() + 500; }, 320);
+}
+
+// אחרי הקטלה: מה הערס עושה, ושתי שאלות. st.sub הוא מספר השאלה, ו-2 אומר שענו על שתיהן
+const opts = $$('[data-opt]'), askQ = $('.ask-q'); let askLock = false;
+function renderAsk() {
+  const s = D.services[st.svc], [text, list] = st.sub ? D.mood : [s[3], s[4]];
+  askLock = false; $('.ask-k').textContent = `${s[0]} · שאלה ${st.sub + 1} מתוך 2`;
+  $('.ask-h h2').textContent = s[2]; $('.ask-h use').setAttribute('href', '#i' + (st.svc + 1));
+  askQ.textContent = text; opts.forEach((b, k) => { b.textContent = list[k]; b.setAttribute('aria-pressed', String(st.ans[st.sub] === k)); });
+  cue(s[0], s[2], text); shout({ say: q(text), ars: st.pre ? st.ars : null, pic: null }); fitMap();
+}
+function pickOpt(k) {
+  if (askLock) return;
+  askLock = true; st.ans[st.sub] = k; opts.forEach((b, j) => b.setAttribute('aria-pressed', String(j === k)));
+  if (st.sub === 0) { later(() => { st.sub = 1; renderAsk(); }, 420); return; }
+  st.sub = 2; const say = q(D.services[st.svc][1]); askQ.textContent = say; shout({ say }); bind();
+  later(() => { afterSvc(); quietTill = performance.now() + 900; }, 1500);
 }
 function pickPack(i) {
   st.pack = i; $$('[data-pack]').forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
@@ -252,7 +273,7 @@ const KEY = 'getars.orders';
 const loadOrders = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { return []; } };
 function saveOrder() {
   const d = new Date(); st.time = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-  try { localStorage.setItem(KEY, JSON.stringify([{ t: d.getTime(), a: st.ars, s: st.svc, p: st.pack }, ...loadOrders()].slice(0, 30))); } catch (e) { /* אחסון חסום */ }
+  try { localStorage.setItem(KEY, JSON.stringify([{ t: d.getTime(), a: st.ars, s: st.svc, q: st.ans, p: st.pack }, ...loadOrders()].slice(0, 30))); } catch (e) { /* אחסון חסום */ }
 }
 function renderOrders() {
   const ol = $('.orders'); ol.textContent = '';
@@ -262,7 +283,7 @@ function renderOrders() {
     const pic = document.createElement('img'); pic.src = 'img/' + w.photo; pic.alt = ''; li.append(pic);
     const add = (tag, text) => { const e = document.createElement(tag); e.textContent = text; li.append(e); };
     add('b', `${w.n} ${w.nick}`); add('i', `${p.price} ₪`);
-    add('span', `${s[0]} · ${p.name} · ${d.toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric' })} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`);
+    add('span', `${svcText(o.s, o.q)} · ${p.name} · ${d.toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric' })} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`);
     add('em', 'בדרך. 2 דקות נודר');
     ol.append(li);
   });
@@ -322,11 +343,12 @@ const ENTER = {
   splash() { clock('21:30'); cue('ערס לפי דרישה', 'למה להסתבך כשאפשר <mark>לקרוא לאח יקר?</mark>'); shout({ say: '', ars: null, pic: null }); },
   home() {
     st.svc = null; st.stars = 0; st.tip = null; st.prog = 0; renderNow();
-    $$('[data-svc]').forEach((b) => b.setAttribute('aria-pressed', 'false')); $('.svc-say').textContent = '';
+    $$('[data-svc]').forEach((b) => b.setAttribute('aria-pressed', 'false'));
     resetMap(); setCur(null); clock('21:30');
     const k = st.pre ? `${ars().n} ${ars().nick} מחכה לך` : `${N} נהוראים באזור שלך`; $('.home-k').textContent = k;
     cue(k, 'מה הקטלה?'); shout({ say: q('מה הקטלה אח שלי?'), ars: st.pre ? st.ars : null, pic: null });
   },
+  ask() { renderAsk(); },
   search() { cue('הזמנה חדשה', 'מחפש נהוראי פנוי'); later(() => showNote('cut'), 1600); },
   pick() { route.setAttribute('d', 'M0 0'); clearTimeout(scT); setCur(st.ars); toCard(st.ars, false); },
   pack() { st.pre = false; resetMap(); setCur(st.ars); pickPack(st.pack); shout({ ars: st.ars, pic: null, say: q(ars().say) }); },
@@ -345,7 +367,7 @@ const ENTER = {
   receipt() {
     st.live = null;
     const w = ars(), base = location.protocol === 'https:' ? location.origin + location.pathname : LIVE;
-    const text = `הזמנתי ערס ב-GetArs.\nקטלה: ${D.services[st.svc][0]}\nערס: ${w.n} ${w.nick}\nחבילה: ${D.packs[st.pack].name}\nזמן הגעה: 2 דקות נודר\n${base}`;
+    const text = `הזמנתי ערס ב-GetArs.\nקטלה: ${svcText(st.svc, st.ans)}\nערס: ${w.n} ${w.nick}\nחבילה: ${D.packs[st.pack].name}\nזמן הגעה: 2 דקות נודר\n${base}`;
     $('[data-share]').href = 'https://wa.me/?text=' + encodeURIComponent(text);
     cue('קבלה', `<span dir="ltr">${(price() + (st.tip || 0)).toFixed(2)} ₪</span>`, 'המחיר סופי. עד שהוא מגיע.'); shout({ ars: st.ars, pic: null, say: '' });
   },
@@ -375,6 +397,7 @@ screen.addEventListener('click', (ev) => {
   if ('who' in d) { st.ars = +d.who; st.svc = null; st.pre = true; return go('pick'); }
   if ('go' in d) return d.go === 'home' ? newOrder() : go(d.go);
   if ('svc' in d) return pickSvc(+d.svc);
+  if ('opt' in d) return pickOpt(+d.opt);
   if ('answer' in d) return answer();
   if (t.classList.contains('card')) return toCard(+d.i);
   if ('move' in d) return toCard((st.cur || 0) + +d.move);
@@ -406,7 +429,8 @@ function primary() {
   if (busy || performance.now() < quietTill) return;
   switch (st.step) {
     case 'splash': return tap(inView('[data-go="home"]'));
-    case 'home': return st.svc != null ? afterSvc() : st.live && !st.pre ? tap(now) : tap($('[data-svc="0"]'));
+    case 'home': return st.svc != null ? go('ask') : st.live && !st.pre ? tap(now) : tap($('[data-svc="0"]'));
+    case 'ask': return st.sub === 2 ? afterSvc() : askLock ? null : tap(opts[st.sub]);
     case 'search': if (st.sub === 0) { clearTimers(); return showNote('cut'); } return st.sub === 1 ? tap($('[data-answer]', noteOn)) : go('pick');
     case 'pick': return tap($('[data-order]'));
     case 'pack': return tap(inView('[data-go="confirm"]'));
@@ -429,8 +453,8 @@ function primary() {
     default: return null;
   }
 }
-const PREV = { home: 'splash', search: 'home', pick: 'home', pack: 'pick', confirm: 'pack', ride: 'confirm', arrive: 'ride', receipt: 'arrive', invest: 'receipt', freha: 'invest', team: 'home', orders: 'home', account: 'home' };
-function back() { if (st.pre || ['chat', 'invest', 'freha'].includes(st.step)) return uiBack(); if (PREV[st.step]) go(PREV[st.step]); }
+const PREV = { home: 'splash', ask: 'home', search: 'home', pick: 'home', pack: 'pick', confirm: 'pack', ride: 'confirm', arrive: 'ride', receipt: 'arrive', invest: 'receipt', freha: 'invest', team: 'home', orders: 'home', account: 'home' };
+function back() { if (st.pre || ['ask', 'chat', 'invest', 'freha'].includes(st.step)) return uiBack(); if (PREV[st.step]) go(PREV[st.step]); }
 // החץ שעל המסך וכפתור "חזרה" של הטלפון: מסך אחד אחורה, ומהנסיעה ומהקבלה הביתה
 function uiBack() {
   const s = st.step;
@@ -438,6 +462,8 @@ function uiBack() {
   if (s === 'chat') return go(st.ret, true);
   if (s === 'invest') return go(st.viaAcc ? 'account' : 'receipt');
   if (s === 'freha') return go(st.viaAcc ? 'account' : 'invest');
+  if (s === 'ask' && st.sub === 1) { clearTimers(); st.sub = 0; return renderAsk(); }
+  if (s === 'ask') return go('home');
   if (s === 'home' && st.pre) return go('pick');
   if (s === 'pick') return st.pre ? go('team') : newOrder();
   if (s === 'pack' || s === 'confirm') return go(PREV[s]);
@@ -448,9 +474,11 @@ function uiBack() {
 let djToggle = null;
 {
   const btn = $('.dj-btn'), dock = $('.dj-dock');
-  let ctl = null, started = false, playing = false, hideT = 0;
+  let ctl = null, started = false, playing = false, hideT = 0, endT = 0;
   const show = (on) => { clearTimeout(hideT); dock.classList.toggle('open', on); dock.inert = !on; };
   const fail = () => { started = false; btn.classList.remove('wait'); show(false); };
+  // הנגן מתעלם לפעמים מהבקשה הראשונה, אז מבקשים שוב עד שהשיר באמת זז
+  const replay = (n = 0) => { if (n % 2) ctl.play(); else { ctl.seek(0); ctl.resume(); } endT = n < 8 ? setTimeout(replay, 1500, n + 1) : 0; };
   const load = () => {
     started = true; btn.classList.add('wait'); show(true);
     window.onSpotifyIframeApiReady = (api) => {
@@ -458,7 +486,12 @@ let djToggle = null;
         ctl = c;
         c.addListener('ready', () => { btn.classList.remove('wait'); c.play(); });
         c.addListener('playback_update', (e) => {
-          const now = !e.data.isPaused;
+          const { isPaused, isBuffering, position, duration } = e.data;
+          // בלי חשבון ספוטיפיי מחובר מגיע קטע של 30 שניות, ובסופו שקט. מתחילים אותו מחדש
+          if (duration > 0 && position >= duration - 200) { if (playing && !endT) replay(); return; }
+          clearTimeout(endT); endT = 0;
+          if (!isPaused && (isBuffering || !position)) return; // עוד לא יצא צליל, אז הנגן נשאר פתוח ואפשר ללחוץ בו
+          const now = !isPaused;
           if (now === playing) return;
           playing = now; btn.classList.toggle('on', playing); btn.setAttribute('aria-pressed', String(playing));
           if (playing) hideT = setTimeout(() => { show(false); window.focus(); }, 2600);
@@ -468,6 +501,7 @@ let djToggle = null;
     const s = document.createElement('script'); s.src = 'https://open.spotify.com/embed/iframe-api/v1'; s.async = true; s.onerror = fail;
     document.head.appendChild(s);
   };
+  window.__dj = () => ctl; // לבדיקה
   djToggle = () => { if (!started) load(); else if (ctl) ctl.togglePlay(); };
   btn.addEventListener('click', (ev) => { if (ev.detail > 0) btn.blur(); djToggle(); });
 }

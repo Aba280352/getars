@@ -14,12 +14,20 @@ const img = (name, alt, cls = '') => { const [w, h] = sizes[name]; return `<img 
 const ico = (id, cls = 'ico') => `<svg class="${cls}" aria-hidden="true"><use href="#${id}"/></svg>`;
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
-// שם קצר לכל קטלה, ומה הערס עונה כשבוחרים בה
+// לכל קטלה: שם קצר, מה הערס עונה בסוף, מה הוא עושה בשבילך, ושאלה עם שלוש תשובות
 const SERVICES = [
-  ['שולחן', 'סגור. יש שולחן.'], ['סלקציה', 'נכנסים. בלי תור.'], ['מחיר', 'מחיר אח. נודר.'],
-  ['שכנים', 'אני יורד אליו.'], ['מנוי', 'מנתקים. באמא.'], ['חניה', 'סע סע סע. עוד.'],
-  ['חשבון', 'מי אכל משלם.'], ['סטורי', 'מי זאת? בודק.'], ['רמקול', 'איפה הכפיים?!'],
+  ['שולחן', 'סגור. יש שולחן.', 'ערס שמשיג לך שולחן במסעדה מלאה.', 'כמה אתם?', ['זוג', 'ארבעה', 'כל השבט']],
+  ['כניסה למועדון', 'נכנסים. בלי תור.', 'ערס שמכניס אותך למועדון.', 'מי נכנס?', ['רק אני', 'אני והחברים', 'גם בן דוד שלי']],
+  ['מחיר', 'מחיר אח. נודר.', 'ערס שמוריד לך את המחיר.', 'על מה מתמקחים?', ['טלפון', 'אוטו', 'שווארמה']],
+  ['שכנים', 'אני יורד אליו.', 'ערס שמדבר עם השכן במקומך.', 'מה השכן עושה?', ['עושה רעש', 'תופס לי חניה', 'קודח בשבת']],
+  ['מנוי', 'מנתקים. באמא.', 'ערס שמבטל לך מנוי.', 'ממה מתנתקים?', ['חדר כושר', 'כבלים', 'סלולר']],
+  ['חניה', 'סע סע סע. עוד.', 'ערס שמכוון אותך בחניה.', 'כמה מקום יש?', ['בקושי', 'אין מקום', 'נכניס בכוח']],
+  ['חשבון', 'מי אכל משלם.', 'ערס שמחלק את החשבון בין כולם.', 'מי לא שילם?', ['בן דוד שלי', 'זה שבשירותים', 'אף אחד']],
+  ['ריגול', 'מי זאת? בודק.', 'ערס שמגלה מי זה מתמונה אחת.', 'על מי מרגלים?', ['האקס', 'השכן', 'מישהו מהסטורי']],
+  ['רמקול', 'איפה הכפיים?!', 'ערס שמביא רמקול ועושה שמח.', 'איפה השמח?', ['בבית', 'בים', 'באוטו']],
 ];
+// השאלה השנייה זהה לכולם
+const MOOD = ['כמה עצבים להביא?', ['קצת', 'הרבה', 'עד הסעיף']];
 const PACKS = [
   { name: 'Basic', price: '29.90', car: 'ברגל, בכפכפים', text: 'מגיע בכפכפים עם פאוץ\'. מכיר את החוק לפי מה שחבר סיפר לו.' },
   { name: 'Premium', price: '69.90', car: 'סיאט איביזה', text: 'מגיע בסיאט איביזה עם שני בני דודים, שאחד מהם עובד בעירייה.' },
@@ -95,8 +103,14 @@ const screen = `
   <p class="kicker home-k">${TEAM.length} נהוראים באזור שלך</p>
   <h2>מה הקטלה?</h2>
   <button type="button" class="now" data-now hidden><img alt="" width="96" height="96"><span><b></b><i></i></span><em>החלף</em>${ico('arrow')}</button>
-  <ul class="svc">${SERVICES.map(([name, say], i) => `<li><button type="button" aria-pressed="false" data-svc="${i}">${ico('i' + (i + 1), 'ico big')}<span>${name}</span></button></li>`).join('')}</ul>
-  <p class="say svc-say" aria-live="polite"></p>
+  <ul class="svc">${SERVICES.map(([name], i) => `<li><button type="button" aria-pressed="false" data-svc="${i}">${ico('i' + (i + 1), 'ico big')}<span>${name}</span></button></li>`).join('')}</ul>
+</section>
+
+<section class="sheet" data-view="ask">
+  <p class="kicker ask-k"></p>
+  <div class="ask-h"><i class="disc" aria-hidden="true"><svg><use href="#i1"/></svg></i><h2></h2></div>
+  <p class="ask-q" aria-live="polite"></p>
+  <div class="opts">${[0, 1, 2].map((i) => `<button type="button" aria-pressed="false" data-opt="${i}"></button>`).join('')}</div>
 </section>
 
 <section class="sheet" data-view="search">
@@ -140,6 +154,7 @@ const screen = `
   <dl class="receipt">
     <div><dt>קטלה</dt><dd data-bind="svc"></dd></div>
     <div><dt>ערס</dt><dd data-bind="ars"></dd></div>
+    <div data-mood><dt>עצבים</dt><dd data-bind="mood"></dd></div>
     <div><dt>חבילה</dt><dd data-bind="pack"></dd></div>
     <div><dt>רכב</dt><dd data-bind="car"></dd></div>
     <div><dt>אחריות</dt><dd>באמא שלו</dd></div>
@@ -266,7 +281,7 @@ const screen = `
 </nav>
 <i class="tap" aria-hidden="true"></i>`;
 
-const data = { team: TEAM, services: SERVICES, packs: PACKS, chat: CHAT, tips: TIPS, me: ME,
+const data = { team: TEAM, services: SERVICES, mood: MOOD, packs: PACKS, chat: CHAT, tips: TIPS, me: ME,
   cancel: ['מה זה מבטל? פגעתי בך?', 'תנדור שאתה מבטל.', 'אין ביטולים. אני למטה.'], cancelOk: 'ידעתי. אח שלי היקר.',
   rateFix: 'חמש. תיקנתי לך אח שלי היקר.', rateFive: 'ידעתי. אח שלי היקר.' };
 
