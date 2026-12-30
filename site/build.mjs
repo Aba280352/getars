@@ -28,6 +28,16 @@ const SERVICES = [
 ];
 // השאלה השנייה זהה לכולם
 const MOOD = ['כמה עצבים להביא?', ['קצת', 'הרבה', 'עד הסעיף']];
+// חדשות: כל כתבה היא מקרה שצריך בו ערס. to/job: על הכפתור ובהזמנה. svc: הקטלה הקרובה. ars: מי מתאים (0 עד 9). end: איך זה נגמר, בקבלה.
+// הכתבה של ספיר לפי בקשת עידו, בלי שם משפחה, בלי בית הספר ובלי פרטים על המורה. השאר מומצא
+const NEWS = [
+  { tag: 'חינוך', img: 'n1.webp', alt: 'מורה עם אף ושפם מפלסטיק מצביעה על עצמה מול כיתה', title: 'מורה אמרה לכיתה שהיא ספיר.', body: 'ספיר עמדה שם.', chat: [['ספיר', 'אני עצבנית טילים שיואו'], ['', 'למה לב דלנו'], ['ספיר', 'יש מורה שמנסה לקחת לי את התפקיד חחחחח']], to: 'לספיר', job: 'להציל את ספיר', svc: 3, ars: 0, end: 'הערס נכנס לכיתה ואמר שהוא המורה. היא הבינה.' },
+  { tag: 'אוכל', img: 'n2.webp', alt: 'גבר מסתכל המום על פיתה עם פלאפל', title: 'הזמין שווארמה. קיבל פלאפל.', body: 'דודו פתח את השקית. השליח כבר היה בחיפה.', chat: [['דודו', 'זה ירוק מבפנים'], ['', 'אולי זה שווארמה צמחונית'], ['דודו', 'אל תדבר איתי']], to: 'לדודו', job: 'שווארמה לדודו', svc: 2, ars: 5, end: 'דודו קיבל שווארמה. וגם את הקטנוע.' },
+  { tag: 'שכונה', img: 'n3.webp', alt: 'שכן בפיג׳מה עם מקדחה ליד קיר מלא חורים', title: 'השכן קודח שלוש שנים. עוד לא תלה כלום.', body: 'רותי שאלה מה הוא תולה. הוא אמר שעוד לא החליט.', chat: [['רותי', 'הוא התחיל שוב'], ['', 'השעה שש בבוקר'], ['רותי', 'הוא אומר שזה הצהריים שלו']], to: 'לרותי', job: 'שקט לרותי', svc: 3, ars: 8, end: 'הדי־ג׳יי הגיע עם רמקול. עכשיו השכן מתלונן.' },
+  { tag: 'בריאות', img: 'n4.webp', alt: 'גבר מתגנב לפני סבתא בתור לרופא', title: 'אמר ״אני רק שאלה״. יצא אחרי שעה.', body: 'סבתא שושנה מחכה בתור מהבוקר. הוא שאל 40 שאלות.', chat: [['סבתא שושנה', 'הוא נכנס'], ['', 'סבתא תגידי משהו'], ['סבתא שושנה', 'אמרתי. הוא ביקש ממני מים']], to: 'לסבתא שושנה', job: 'תור לסבתא שושנה', svc: 1, ars: 1, end: 'המקושר אמר שהיא אח שלו. היא נכנסה ראשונה.' },
+  { tag: 'תחבורה', img: 'n5.webp', alt: 'כיסא פלסטיק עם משקפי שמש תופס חניה', title: 'כיסא פלסטיק תפס חניה. כבר שבועיים.', body: 'מוטי עשה 19 סיבובים. לכיסא יש תו דייר.', chat: [['מוטי', 'הוא לא זז'], ['', 'דיברת איתו יפה?'], ['מוטי', 'הוא לא עונה']], to: 'למוטי', job: 'חניה למוטי', svc: 5, ars: 2, end: 'החיישן כיוון את מוטי. הכיסא מתחת לאוטו.' },
+  { tag: 'כלכלה', img: 'n6.webp', alt: 'גבר ליד ערמת צלחות ריקות ואישה עם סלט קטן', title: 'אכל שלושה סטייקים. ואז אמר ״נחלק שווה״.', body: 'שירה אכלה סלט. העגבנייה עלתה לה 180 שקל.', chat: [['שירה', 'אני אכלתי עגבנייה'], ['', 'אבל נגעת בלחם'], ['שירה', 'הרחתי אותו']], to: 'לשירה', job: 'צדק לשירה', svc: 6, ars: 6, end: 'רואת החשבון שלפה צילום. הוא שילם על כולם.' },
+];
 const PACKS = [
   { name: 'Basic', price: '29.90', car: 'ברגל, בכפכפים', text: 'מגיע בכפכפים עם פאוץ\'. מכיר את החוק לפי מה שחבר סיפר לו.' },
   { name: 'Premium', price: '69.90', car: 'סיאט איביזה', text: 'מגיע בסיאט איביזה עם שני בני דודים, שאחד מהם עובד בעירייה.' },
@@ -35,16 +45,16 @@ const PACKS = [
 ];
 // השיוך לכינויים הוא של Claude (עידו נתן שמות לפי סדר התמונות). x,y: המקום על המפה
 const TEAM = [
-  { n: '01', nick: 'עידו הקטן', role: 'סכסוכי שכנים', rate: 4.8, more: 'גובה 1.70 ונוכחות של 2.15.', say: 'אח יקר, אני מדבר איתך יפה. אל תעלה על הסעיף.', who: 'עידו', photo: 'w01.webp', x: 60, y: 128 },
-  { n: '02', nick: 'המקושר', role: 'כניסה למועדונים', rate: 4.2, say: 'תגיד שאתה איתי. שואלים מי זה אני? תגיד אח שלו.', who: 'אורי', photo: 'w02.webp', x: 114, y: 154 },
-  { n: '03', nick: 'החיישן', role: 'הכוונה בחניה', rate: 2.1, say: 'בוא בוא בוא, יש לך ים. הופה.', more: 'ביקורת לקוח: ״שאלתי כמה נשאר לי מאחורה. הוא אמר: רק הפנס השמאלי.״', who: 'מקס', photo: 'w06.webp', x: 248, y: 130 },
-  { n: '04', nick: 'המתמקח', role: 'משא ומתן', rate: 4.9, more: 'ביקורת לקוח: ״הוא הוריד את המחיר בחצי. אני הייתי המוכר.״', say: 'כמה? לא, כמה לאח שלך?', who: 'אלון', photo: 'w04.webp', x: 300, y: 158 },
+  { n: '01', nick: 'עידו הקטן', role: 'סכסוכי שכנים', rate: 4.8, more: 'גובה 1.70 ונוכחות של 2.15.', say: 'אל תעלה לי על הסעיף.', who: 'עידו', photo: 'w01.webp', x: 60, y: 128 },
+  { n: '02', nick: 'המקושר', role: 'כניסה למועדונים', rate: 4.2, say: 'תגיד שאמא שלו אוהבת אותי הוא יבין לבד', who: 'אורי', photo: 'w02.webp', x: 114, y: 154 },
+  { n: '03', nick: 'החיישן', role: 'הכוונה בחניה', rate: 2.1, say: 'אחי שלי סע יש לך עוד אחורה סעעע', more: 'ביקורת לקוח: ״שאלתי כמה נשאר לי מאחורה. הוא אמר: רק הפנס השמאלי.״', who: 'מקס', photo: 'w06.webp', x: 248, y: 130 },
+  { n: '04', nick: 'המתמקח', role: 'משא ומתן', rate: 4.9, more: 'ביקורת לקוח: ״הוא הוריד את המחיר בחצי. אני הייתי המוכר.״', say: 'כמה אחי? בספר תורה אין לי סכום כזה', who: 'אלון', photo: 'w04.webp', x: 300, y: 158 },
   { n: '05', nick: 'המנתקת', role: 'ביטול מנויים', rate: 3.6, more: 'ביקורת לקוח: ״ביקשתי שתנתק אותי מהכבלים. היא סגרה לי טריפל. אין לי טלוויזיה.״', say: 'חיים שלי, אני לא מנתקת עד שאתה מנתק אותי.', who: 'נועה', photo: 'w05.webp', f: true, x: 182, y: 122 },
   { n: '06', nick: 'המנהלת', role: 'שירות לקוחות', rate: 5.0, more: 'אחרי רבע שעה של שיחה, המנהל ביקש לדבר עם מישהו מעליה.', say: 'נשמה, תעבירי אותי למנהל. ותגידי לו שישב.', who: 'תום', photo: 'w03.webp', f: true, x: 58, y: 206 },
-  { n: '07', nick: 'רואת החשבון', role: 'חלוקת חשבון במסעדות', rate: 4.7, more: 'מחזיקה בהוכחות מצולמות למי שאכל מהצ\'יפס.', say: 'מי נגע בצ\'יפס? באמא שלי, אני רק שואלת.', who: 'ספיר', photo: 'w07.webp', f: true, x: 122, y: 268 },
-  { n: '08', nick: 'החוקרת', role: 'זיהוי אנשים בסטורי', rate: 5.0, more: 'מסוגלת לזהות אקס של חברה מתמונה של מרפק בלבד.', say: 'נודרת לך, את המרפק הזה אני מכירה.', who: 'קורל', photo: 'w08.webp', f: true, x: 186, y: 292 },
-  { n: '09', nick: 'הדי־ג\'יי', role: 'מוזיקה לאירועים', rate: 3.9, more: 'כשהשכנים דופקים בקיר, הוא מתלהב שהם בקצב.', say: 'שכן, אתה איתנו? תדפוק עוד פעם!', who: 'איתי', photo: 'w09.webp', x: 252, y: 272 },
-  { n: '10', nick: 'זאת שכבר למטה', role: 'הגעה מיידית', rate: 1.0, more: 'אומרת לך לרדת כי היא כבר הגיעה, אבל מתברר שהיא בכלל למטה בבניין שלה.', say: 'אחי אני למטה. איפה אתה? איזה בניין?', who: 'גלי', photo: 'w10.webp', f: true, x: 302, y: 216 },
+  { n: '07', nick: 'רואת החשבון', role: 'חלוקת חשבון במסעדות', rate: 4.7, more: 'מחזיקה בהוכחות מצולמות למי שאכל מהצ\'יפס.', say: 'לא אני בשוק אני המומה הלםםם', who: 'ספיר', photo: 'w07.webp', f: true, x: 122, y: 268 },
+  { n: '08', nick: 'החוקרת', role: 'זיהוי אנשים בסטורי', rate: 5.0, more: 'מסוגלת לזהות אקס של חברה מתמונה של מרפק בלבד.', say: 'נודרת בקבא מצאתי רמזזז', who: 'קורל', photo: 'w08.webp', f: true, x: 186, y: 292 },
+  { n: '09', nick: 'הדי־ג\'יי', role: 'מוזיקה לאירועים', rate: 3.9, more: 'כשהשכנים דופקים בקיר, הוא מתלהב שהם בקצב.', say: 'יא בן זו*** איזה דרופ אחי!!', who: 'איתי', photo: 'w09.webp', x: 252, y: 272 },
+  { n: '10', nick: 'זאת שכבר למטה', role: 'הגעה מיידית', rate: 1.0, more: 'אומרת לך לרדת כי היא כבר הגיעה, אבל מתברר שהיא בכלל למטה בבניין שלה.', say: 'אחי אני למטה צא לפני שאדקור אותך', who: 'גלי', photo: 'w10.webp', f: true, x: 302, y: 216 },
 ];
 // טקסטים חדשים שנכתבו לאפליקציה (30.12), לאישור עידו. בנויים מהמילים שלו: נודר, אח שלי היקר, באמא אחי?, נשבע ביקר שלי, תנדור
 const CHAT = {
@@ -206,12 +216,23 @@ const screen = `
       <div><dt>זמן הגעה</dt><dd>2 דקות נודר</dd></div>
       <div class="sum"><dt>סה״כ</dt><dd data-bind="total"></dd></div>
     </dl>
-    <p class="fine">המחיר סופי. עד שהוא מגיע.</p>
+    <p class="fine" data-end>המחיר סופי. עד שהוא מגיע.</p>
   </div>
   <div class="s-btns">
     <a class="btn fill" data-share target="_blank" rel="noopener" href="https://wa.me/">שתף בוואטסאפ</a>
     <button type="button" class="btn line" data-go="invest">המשך${ico('arrow')}</button>
   </div>
+</section>
+
+<section class="view v-news" data-view="news">
+  <h2>חדשות</h2>
+  <ul class="news">${NEWS.map((n, i) => `<li><button type="button" data-story="${i}">${img(n.img, '')}<span><i>${n.tag}<em hidden>טופל. נודר.</em></i><b>${n.title}</b></span></button></li>`).join('')}</ul>
+</section>
+
+<section class="view v-story" data-view="story">
+  <h2 class="st-tag"></h2>
+  <div class="story"><img alt="" width="1200" height="800" decoding="async"><h3></h3><p class="st-body"></p><p class="kicker">מהקבוצה</p><ol class="grp"></ol></div>
+  <button type="button" class="btn fill wide" data-case></button>
 </section>
 
 <section class="view v-orders" data-view="orders">
@@ -268,21 +289,24 @@ const screen = `
 </div>
 
 <div class="dialog" data-dialog role="dialog" aria-label="ביטול הזמנה" inert>
-  <h3>רוצה <mark>לבטל?</mark></h3>
+  <div class="cx-h"><img alt="" width="96" height="96"><h3>רוצה <mark>לבטל?</mark></h3></div>
   <p class="say cancel-say" aria-live="polite"></p>
-  <div class="ride-row"><button type="button" class="btn line" data-no>בטל</button><button type="button" class="btn fill" data-ok>עזוב, שיבוא</button></div>
+  <p class="cx-price"><b></b><s></s></p>
+  <div class="cx-n"><p></p><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="ride-row"><button type="button" class="btn line" data-no>בטל</button><button type="button" class="btn fill" data-ok></button></div>
 </div>
 
 <nav class="tabs" aria-label="תפריט ראשי">
   <button type="button" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h13V9.5M10 20v-6h4v6"/></svg><span>בית</span></button>
+  <button type="button" data-tab="news"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 5h14v14.5h-14zM17.5 9h3v8a2.500 2.500 0 0 1-2.500 2.500M7 9h7M7 12.500h7M7 16h4"/></svg><span>חדשות</span></button>
   <button type="button" data-tab="team"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.4-4 3-6 6.5-6s6.1 2 6.5 6M16 4.800a3.5 3.5 0 0 1 0 6.400M18 14.500c2 .8 3.2 2.7 3.5 5.5"/></svg><span>ערסים</span></button>
   <button type="button" data-tab="orders"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg><span>הזמנות</span></button>
   <button type="button" data-tab="account"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c.5-5 3.5-7.5 8-7.500s7.5 2.5 8 7.5"/></svg><span>פרופיל</span></button>
 </nav>
 <i class="tap" aria-hidden="true"></i>`;
 
-const data = { team: TEAM, services: SERVICES, mood: MOOD, packs: PACKS, chat: CHAT, tips: TIPS, me: ME,
-  cancel: ['מה זה מבטל? פגעתי בך?', 'תנדור שאתה מבטל.', 'אין ביטולים. אני למטה.'], cancelOk: 'ידעתי. אח שלי היקר.',
+const data = { team: TEAM, services: SERVICES, mood: MOOD, news: NEWS, packs: PACKS, chat: CHAT, tips: TIPS, me: ME,
+  cancel: ['מה זה מבטל? פגעתי בך?', 'עשרה שקל פחות. רק בשבילך.', 'חצי מחיר. אל תספר לאף אחד.', 'חינם. אבל אתה קונה שווארמה.', 'סגור. ביטלתי. אבל נעלבתי.'], cancelOk: 'ידעתי. אח שלי היקר.',
   rateFix: 'חמש. תיקנתי לך אח שלי היקר.', rateFive: 'ידעתי. אח שלי היקר.' };
 
 const html = `<!doctype html>
