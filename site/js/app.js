@@ -41,12 +41,19 @@ const price = () => st.deal ?? +D.packs[st.pack].price; // deal: מחיר שנס
 // הצדדים של המקרן
 const cueEl = $('.cue'), shoutEl = $('.shout'), sh = { say: '', ars: null, pic: null };
 function swap(el, fn) { el.classList.add('swap'); clearTimeout(el._t); el._t = setTimeout(() => { fn(); el.classList.remove('swap'); }, 240); }
-function cue(k, h, s = '') { swap(cueEl, () => { $('.cue-k').textContent = k; $('.cue-h').innerHTML = h; $('.cue-s').textContent = s; }); }
+function cue(k, h, s = '') { swap(cueEl, () => { $('.cue-k').textContent = k; $('.cue-h').innerHTML = h; cueEl.classList.toggle('long', $('.cue-h').textContent.length > 34); $('.cue-s').textContent = s; }); }
+// תמונה מתחלפת רק כשהחדשה מוכנה. בלי זה, ברשת איטית נשארת לרגע התמונה של הכתבה הקודמת
+function setPic(el, src) {
+  if (el.getAttribute('src') === src) return;
+  el.style.opacity = 0; el.src = src;
+  const ok = () => { if (el.getAttribute('src') === src) el.style.opacity = ''; };
+  el.decode().then(ok, () => { if (el.complete) ok(); else el.addEventListener('load', ok, { once: true }); });
+}
 function shout(o) {
   Object.assign(sh, o);
   swap(shoutEl, () => {
     const w = sh.ars == null ? null : D.team[sh.ars], ph = $('.sh-ph'), src = sh.pic || (w && 'img/' + w.photo);
-    ph.classList.toggle('on', !!src); if (src) $('img', ph).src = src;
+    ph.classList.toggle('on', !!src); if (src) setPic($('img', ph), src);
     $('.sh-n').textContent = w ? `${w.n} ${w.nick}` : '';
     $('.sh-say').textContent = sh.say;
   });
@@ -419,7 +426,7 @@ const ENTER = {
   story() {
     const n = D.news[st.story], ol = $('.grp'); st.news = null;
     $('.st-tag').textContent = n.tag; $('.story h3').textContent = n.title; $('.st-body').textContent = n.body;
-    const pic = $('.story img'); pic.src = 'img/' + n.img; pic.alt = n.alt; $('.story').scrollTop = 0; ol.textContent = '';
+    const pic = $('.story img'); setPic(pic, 'img/' + n.img); pic.alt = n.alt; $('.story').scrollTop = 0; ol.textContent = '';
     n.chat.forEach(([who, text]) => { const li = document.createElement('li'); if (who) { const b = document.createElement('b'); b.textContent = who; li.append(b); } else li.className = 'other'; li.append(text); ol.append(li); });
     $('[data-case]').textContent = 'תזמין ערס ' + n.to;
     cue(n.tag, n.title, n.body); shout({ ars: null, pic: 'img/' + n.img, say: q(n.chat[0][1]) });
@@ -614,7 +621,7 @@ function install() {
   if (st.step !== 'account') go('account');
   $('.ios').hidden = false;
 }
-if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => { /* בלי מצב לא מקוון */ });
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) window.addEventListener('load', () => setTimeout(() => navigator.serviceWorker.register('sw.js').catch(() => { /* בלי מצב לא מקוון */ }), 4000), { once: true });
 
 // לואודר: לפי זמן, עם עצירה מובטחת
 const bar = $('.l-bar i'), t0 = performance.now(); let loaded = false, done = false;
