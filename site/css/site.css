@@ -19,8 +19,9 @@ h1,h2,h3{font-family:var(--head);font-weight:700;line-height:.9;text-wrap:balanc
 p{text-wrap:pretty}
 mark{background:var(--hl);color:var(--black);padding:0 .12em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 /* שורה עם תיבת הדגשה צריכה גובה שורה מלא, אחרת התיבה מכסה את השורה שמעליה */
-.cue-h:has(mark){line-height:1.02}
-.screen :is(h1,h2,h3):has(mark){line-height:1.06}
+.cue{container-type:inline-size}
+.cue-h:has(mark){font-size:min(15cqi,12.5svh);line-height:1.15}.cue-h mark,h1 mark{white-space:nowrap}
+.screen :is(h1,h2,h3):has(mark){line-height:1.15}
 ul,ol{list-style:none;padding:0}
 button,input{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;border-radius:0}
 button{cursor:pointer;text-align:inherit}
@@ -398,7 +399,7 @@ html[data-mode=night] .sh-say,html[data-mode=freha] .sh-say{background:var(--yel
 }
 
 /* מסך רחב ונמוך (1280x720 ומטה): הצדדים מצטמצמים */
-@media (max-width:1100px){.cue-h{font-size:min(7.4vw,15svh)}.cue.long .cue-h{font-size:min(5.4vw,10.5svh)}.get p span{display:none}}
+@media (max-width:1100px){.cue-h:not(:has(mark)){font-size:min(7.4vw,15svh)}.cue.long .cue-h{font-size:min(5.4vw,10.5svh)}.get p span{display:none}}
 
 /* טלפון אמיתי: האפליקציה על כל המסך, בלי מסגרת ובלי המקרן */
 /* חלון כמעט ריבועי או טאבלט עומד: רק הטלפון, באמצע */

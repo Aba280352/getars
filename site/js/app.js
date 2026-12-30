@@ -41,7 +41,24 @@ const price = () => st.deal ?? +D.packs[st.pack].price; // deal: מחיר שנס
 // הצדדים של המקרן
 const cueEl = $('.cue'), shoutEl = $('.shout'), sh = { say: '', ars: null, pic: null };
 function swap(el, fn) { el.classList.add('swap'); clearTimeout(el._t); el._t = setTimeout(() => { fn(); el.classList.remove('swap'); }, 240); }
-function cue(k, h, s = '') { swap(cueEl, () => { $('.cue-k').textContent = k; $('.cue-h').innerHTML = h; cueEl.classList.toggle('long', $('.cue-h').textContent.length > 34); $('.cue-s').textContent = s; }); }
+// בלי מילה לבד בשורה: הכותרת מתכווצת קצת עד שבכל שורה יש לפחות שתי מילים
+function lonely(el) {
+  const rows = [], r = document.createRange(), tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n;
+  while ((n = tw.nextNode())) for (const m of n.data.matchAll(/\S+/g)) {
+    r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length); const b = r.getBoundingClientRect(), y = b.top + b.height / 2;
+    const row = rows.find((q) => Math.abs(q.y - y) < b.height * 0.45); if (row) row.c++; else rows.push({ y, c: 1 });
+  }
+  return rows.length > 1 && rows.some((q) => q.c === 1);
+}
+function fitCue() {
+  const el = $('.cue-h'); el.style.fontSize = ''; if (!el.offsetWidth || $('mark', el)) return;
+  const base = parseFloat(getComputedStyle(el).fontSize);
+  for (let k = 1; k >= 0.6; k -= 0.04) { el.style.fontSize = k === 1 ? '' : base * k + 'px'; if (!lonely(el)) return; }
+  el.style.fontSize = '';
+}
+window.addEventListener('resize', fitCue);
+if (document.fonts) document.fonts.ready.then(fitCue);
+function cue(k, h, s = '') { swap(cueEl, () => { $('.cue-k').textContent = k; $('.cue-h').innerHTML = h; cueEl.classList.toggle('long', $('.cue-h').textContent.length > 34); $('.cue-s').textContent = s; fitCue(); }); }
 // תמונה מתחלפת רק כשהחדשה מוכנה. בלי זה, ברשת איטית נשארת לרגע התמונה של הכתבה הקודמת
 function setPic(el, src) {
   if (el.getAttribute('src') === src) return;
