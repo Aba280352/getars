@@ -413,8 +413,8 @@ const ENTER = {
   orders() { renderOrders(); cue('', 'ההזמנות שלי'); lastShout(); },
   news() {
     st.pre = false; st.news = null; st.svc = null; const done = new Set(loadOrders().filter((o) => !o.x).map((o) => o.n));
-    $$('.news em').forEach((e, i) => { e.hidden = !done.has(i); });
-    cue('מקרים שצריך בהם ערס', 'חדשות', D.news[0].title); shout({ ars: null, pic: 'img/' + D.news[0].img, say: '' });
+    $$('[data-story]').forEach((e) => { $('em', e).hidden = !done.has(+e.dataset.story); });
+    cue('מקרים שצריך בהם ערס', 'חדשות', D.news[D.top].title); shout({ ars: null, pic: 'img/' + D.news[D.top].img, say: '' });
   },
   story() {
     const n = D.news[st.story], ol = $('.grp'); st.news = null;
@@ -502,7 +502,7 @@ function primary() {
     case 'arrive': return !st.stars ? tap($('[data-star="3"]')) : st.tip == null ? tap($('[data-tip="3"]')) : tap(inView('[data-go="receipt"]'));
     case 'receipt': return tap(inView('[data-go="invest"]'));
     case 'orders': return tap(inView($('.orders').children.length ? '> .btn' : '.empty .btn'));
-    case 'news': return tap($('[data-story="0"]'));
+    case 'news': return tap($('[data-story]'));
     case 'story': return tap($('[data-case]'));
     case 'team': return tap($('[data-who="0"]'));
     case 'account': return tap($('[data-tab="home"]'));
@@ -530,40 +530,59 @@ function uiBack() {
   return newOrder();
 }
 
-// מוזיקה: הנגן הרשמי של ספוטיפיי נטען רק בלחיצה. הוא מציץ מתחת לכפתור עד שהשיר מתחיל, ואז נעלם והשיר ממשיך
+// מוזיקה: הנגן הרשמי של ספוטיפיי נטען מיד ומנסה לנגן. דפדפן שחוסם צליל לפני נגיעה מתחיל בנגיעה הראשונה במסך
 let djToggle = null;
 {
   const btn = $('.dj-btn'), dock = $('.dj-dock');
-  let ctl = null, started = false, playing = false, hideT = 0, endT = 0;
-  const show = (on) => { clearTimeout(hideT); dock.classList.toggle('open', on); dock.inert = !on; };
+  let ctl = null, started = false, ready = false, want = true, playing = false, played = false, touched = false, nudgeT = 0, hideT = 0, endT = 0, peekT = 0;
+  const show = (on) => { clearTimeout(hideT); clearTimeout(peekT); peekT = 0; dock.classList.toggle('open', on); dock.inert = !on; };
   const fail = () => { started = false; btn.classList.remove('wait'); show(false); };
   // הנגן מתעלם לפעמים מהבקשה הראשונה, אז מבקשים שוב עד שהשיר באמת זז
   const replay = (n = 0) => { if (n % 2) ctl.play(); else { ctl.seek(0); ctl.resume(); } endT = n < 8 ? setTimeout(replay, 1500, n + 1) : 0; };
   const load = () => {
-    started = true; btn.classList.add('wait'); show(true);
+    started = true;
     window.onSpotifyIframeApiReady = (api) => {
       api.createController(dock.firstElementChild, { uri: 'spotify:track:' + btn.dataset.track, width: '100%', height: 80 }, (c) => {
         ctl = c;
-        c.addListener('ready', () => { btn.classList.remove('wait'); c.play(); });
+        c.addListener('ready', () => { ready = true; btn.classList.remove('wait'); if (touched) nudge(); else if (want) c.play(); });
         c.addListener('playback_update', (e) => {
           const { isPaused, isBuffering, position, duration } = e.data;
-          // בלי חשבון ספוטיפיי מחובר מגיע קטע של 30 שניות, ובסופו שקט. מתחילים אותו מחדש
+          // לופ: בסוף הנעימה, או בסוף קטע של 30 שניות כשאין חשבון ספוטיפיי מחובר, מתחילים מחדש
           if (duration > 0 && position >= duration - 200) { if (playing && !endT) replay(); return; }
           clearTimeout(endT); endT = 0;
-          if (!isPaused && (isBuffering || !position)) return; // עוד לא יצא צליל, אז הנגן נשאר פתוח ואפשר ללחוץ בו
+          if (!isPaused && (isBuffering || !position)) return; // עוד לא יצא צליל
           const now = !isPaused;
           if (now === playing) return;
           playing = now; btn.classList.toggle('on', playing); btn.setAttribute('aria-pressed', String(playing));
-          if (playing) hideT = setTimeout(() => { show(false); window.focus(); }, 2600);
+          if (playing) { played = true; clearTimeout(peekT); if (dock.classList.contains('open')) hideT = setTimeout(() => { show(false); window.focus(); }, 2600); }
         });
       });
     };
     const s = document.createElement('script'); s.src = 'https://open.spotify.com/embed/iframe-api/v1'; s.async = true; s.onerror = fail;
     document.head.appendChild(s);
   };
+  // כל נגיעה עד הצליל הראשון מנסה שוב. לא יצא צליל: הנגן מציץ לכמה שניות, כדי שאפשר יהיה ללחוץ בו
+  const kick = (ev) => {
+    if (played || !want) { ['pointerup', 'keydown'].forEach((t) => window.removeEventListener(t, kick, true)); return; }
+    if (ev.target.closest && ev.target.closest('.dj') || ev.code === 'KeyM') return;
+    if (!started) load();
+    touched = true; if (ready && !nudgeT) nudge();
+  };
+  const nudge = (n = 0) => {
+    clearTimeout(nudgeT); nudgeT = 0; if (played || !want || n > 9) return;
+    if (n % 2) ctl.resume(); else ctl.play();
+    nudgeT = setTimeout(nudge, 2000, n + 1);
+    if (!peekT) peekT = setTimeout(() => { if (played || !want) return; show(true); peekT = setTimeout(show, 7000, false); }, 4000);
+  };
+  ['pointerup', 'keydown'].forEach((t) => window.addEventListener(t, kick, true));
   window.__dj = () => ctl; // לבדיקה
-  djToggle = () => { if (!started) load(); else if (ctl) ctl.togglePlay(); };
+  djToggle = () => {
+    if (played) { want = !playing; if (!want) { clearTimeout(nudgeT); clearTimeout(endT); endT = 0; } ctl.togglePlay(); return; }
+    want = touched = true; show(true); if (!started) load();
+    if (ready) nudge(); else btn.classList.add('wait');
+  };
   btn.addEventListener('click', (ev) => { if (ev.detail > 0) btn.blur(); djToggle(); });
+  load();
 }
 
 // מקלדת: רווח, אנטר וחצים מפעילים את הצעד הבא. במסך הערסים החצים לצדדים מדפדפים
